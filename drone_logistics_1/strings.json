@@ -1,0 +1,36 @@
+{
+    "en": {
+        "MOD_DRONE_LOGISTICS_NAME": "Drone Logistics System",
+        "MOD_DRONE_LOGISTICS_SUMMARY": "Short-range electric cargo drone delivery system (Stage 1 MVP).",
+        "MOD_DRONE_LOGISTICS_DESCRIPTION": "Adds a Drone Logistics Hub (combined depot and cargo pads), a compact Urban Drone Drop-off Point (unload-oriented roadside pad), and a prototype electric Delivery Drone isolated via filterTags.",
+        "DRONE_HUB_NAME": "Drone Logistics Hub",
+        "DRONE_HUB_DESCRIPTION": "Combined drone depot and cargo transfer hub. Manages, maintains, and dispatches delivery drones. Dedicated to drones via isolated hangar tags.",
+        "DRONE_HUB_NAME_PREFIX": "{townName} Drone Hub",
+        "DRONE_HUB_PARAM_PADS": "Landing Pads",
+        "DRONE_HUB_PARAM_PADS_1": "1 Pad",
+        "DRONE_HUB_PARAM_PADS_2": "2 Pads",
+        "DRONE_HUB_PARAM_PADS_4": "4 Pads",
+        "DRONE_DROPOFF_NAME": "Urban Drone Drop-off Point",
+        "DRONE_DROPOFF_DESCRIPTION": "Compact vertical landing pad that snaps next to city streets for last-mile cargo delivery (target: unload-only).",
+        "DRONE_DROPOFF_NAME_PREFIX": "{townName} Drone Stop",
+        "DRONE_VEHICLE_NAME": "Prototype Delivery Drone",
+        "DRONE_VEHICLE_DESCRIPTION": "Short-range, low-noise, zero-emission electric multi-rotor cargo drone for high-frequency urban GOODS delivery."
+    },
+    "zh_CN": {
+        "MOD_DRONE_LOGISTICS_NAME": "无人机送货系统",
+        "MOD_DRONE_LOGISTICS_SUMMARY": "短途电动货运无人机末端物流系统（Stage 1 最小闭环原型）。",
+        "MOD_DRONE_LOGISTICS_DESCRIPTION": "新增无人机物流中心（复合机库与货运坪）、紧凑型城市无人机卸货点（贴路垂直起降、目标为只卸不装）与原型电动货运无人机（通过 filterTags 与原版直升机隔离）。",
+        "DRONE_HUB_NAME": "无人机物流中心",
+        "DRONE_HUB_DESCRIPTION": "复合无人机机库（买卖/维护保养）与货运起降站职能，专属机库仅管理无人机。",
+        "DRONE_HUB_NAME_PREFIX": "{townName} 无人机中心",
+        "DRONE_HUB_PARAM_PADS": "起降坪数量",
+        "DRONE_HUB_PARAM_PADS_1": "1 个起降坪",
+        "DRONE_HUB_PARAM_PADS_2": "2 个起降坪",
+        "DRONE_HUB_PARAM_PADS_4": "4 个起降坪",
+        "DRONE_DROPOFF_NAME": "城市无人机卸货点",
+        "DRONE_DROPOFF_DESCRIPTION": "紧凑型路边垂直起降卸货坪，用于城市末端消费品配送（Stage 1 实测只卸不装）。",
+        "DRONE_DROPOFF_NAME_PREFIX": "{townName} 无人机卸货点",
+        "DRONE_VEHICLE_NAME": "原型货运无人机",
+        "DRONE_VEHICLE_DESCRIPTION": "短途、高频、低噪音、零排放的电动多旋翼货运无人机，默认配送城市轻工/消费类货物（GOODS）。"
+    }
+}

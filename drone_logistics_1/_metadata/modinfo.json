@@ -1,0 +1,17 @@
+{
+    "authors": [
+        {
+            "name": "Local Developer",
+            "role": "CREATOR"
+        }
+    ],
+    "description": "MOD_DRONE_LOGISTICS_DESCRIPTION",
+    "name": "MOD_DRONE_LOGISTICS_NAME",
+    "summary": "MOD_DRONE_LOGISTICS_SUMMARY",
+    "tags": [
+        "Stations",
+        "Vehicles",
+        "Cargo"
+    ],
+    "url": ""
+}

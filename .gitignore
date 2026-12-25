@@ -1,0 +1,25 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/settings.json
+
+# Python / Node scratch
+__pycache__/
+*.pyc
+node_modules/
+
+# Temporary diagnostics & logs
+stdout.txt
+error.json
+*.log
+*.bak
+
+# TF3 generated caches
+texture_metadata_cache.lua
+*.sav
+*.zip
+
+# Blender backups
+*.blend1
+*.blend2

@@ -1,0 +1,933 @@
+function data()
+return { 
+		boundingInfo = { 
+			bbMax = { 22.2899, 11.4715, 6.1, },
+			bbMin = { -12.179, -11.4715, -16.8281, },
+		},
+		collider = { 
+			params = { 
+				halfExtents = { 7.82716, 7.5997, 2.7442, },
+			},
+			transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -2.20968, -0.0377715, 2.7306, 1, },
+			type = "BOX",
+		},
+		lods = {
+			{ 
+				node = {
+					children = {
+						{ 
+					children = {
+						{ 
+							animations = { 
+								pitch = { 
+									params = { 
+										id = "::/vehicle/helicopter/kaman_k_max/ani/pitch/pitch_trim_loc.ani",
+									},
+									type = "FILE_REF",
+								},
+							},
+							children = {
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/emissive/helicopter_all_lights.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_int.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_glass.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/body_lod0.msh",
+									name = "body",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -2.04755, 0, -1.82985, 1, },
+								},
+								{ 
+									children = {
+										{ 
+											materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/w1_lod0.msh",
+											name = "w1",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.10015, 0, -0.4313, 1, },
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/w1_steering_lod0.msh",
+									name = "w1_steering",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3.6406, 0, -3.168, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/w2_rgt_lod0.msh",
+									name = "w2_rgt",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.5306, -1.64635, -3.5993, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/w2_rgt_lod0.msh",
+									name = "w2_lft",
+									transf = { -1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, -0.5306, 1.64635, -3.5993, 1, },
+								},
+								{ 
+									animations = { 
+										props_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_lft_lod0.msh",
+									name = "rotor_lft",
+									transf = { 0, 0.258819, 0.965926, 0, 0, 0.965926, -0.258819, 0, -1, 0, 0, 0, 0.0219, 0.565, -0.17075, 1, },
+								},
+								{ 
+									animations = { 
+										props_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_rgt_lod0.msh",
+									name = "rotor_rgt",
+									transf = { 0, -0.225801, 0.974173, 0, -1, 0, 0, 0, 0, -0.974173, -0.225801, 0, 0.0219, -0.5654, -0.17075, 1, },
+								},
+								{ 
+									animations = { 
+										props_blurred_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_blurred_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b_btm.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_b_lft_lod0.msh",
+									name = "rotor_b_lft",
+									transf = { 0, 0.258819, 0.965926, 0, 0, 0.965926, -0.258819, 0, -1, 0, 0, 0, 0.0219, 0.565, -0.17075, 1, },
+								},
+								{ 
+									animations = { 
+										props_blurred_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_blurred_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b_btm.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_b_rgt_lod0.msh",
+									name = "rotor_b_rgt",
+									transf = { 0, -0.224101, 0.974566, 0, -1, 0, 0, 0, 0, -0.974566, -0.224101, 0, 0.0219, -0.5654, -0.17075, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rudder_lod0.msh",
+									name = "rudder",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -7.9061, 0, -1.4199, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/elevator_lod0.msh",
+									name = "elevator",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -3.9467, 0, -2.22, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_int.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/interior_lod0.msh",
+									name = "interior",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1.9072, 0, -1.93055, 1, },
+								},
+								{ 
+									children = {
+										{ 
+											materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_glass.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/glass1_lft_lod0.msh",
+											name = "glass1_lft",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+										},
+										{ 
+											materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_glass.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/glass1_rgt_lod0.msh",
+											name = "glass1_rgt",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+										},
+										{ 
+											materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_glass.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/glass1_frt_lod0.msh",
+											name = "glass1_frt",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+										},
+									},
+									name = "glass_grp",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1.679, 0, -3.768, 1, },
+								},
+								{ 
+									name = "comp_grp",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1.679, 0, -3.768, 1, },
+								},
+								{ 
+									animations = { 
+										close_wheels = { 
+											params = { 
+												id = "::/vehicle/helicopter/kaman_k_max/ani/close_wheels/landinglights_g.ani",
+											},
+											type = "FILE_REF",
+										},
+										open_wheels = { 
+											params = { 
+												id = "::/vehicle/helicopter/kaman_k_max/ani/open_wheels/landinglights_g.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									children = {
+										{ 
+											materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_glass.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/landinglights_glass_lod0.msh",
+											name = "landinglights_glass",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.103375, 0.00330749, -0.00977117, 1, },
+										},
+										{ 
+											animations = { 
+												landing_light_off = { 
+													params = { 
+														id = "::/vehicle/shared/ani/landing_light_off.ani",
+													},
+													type = "FILE_REF",
+												},
+												landing_light_on = { 
+													params = { 
+														id = "::/vehicle/shared/ani/landing_light_on.ani",
+													},
+													type = "FILE_REF",
+												},
+											},
+											materials = { "::/vehicle/helicopter/emissive/helicopter_all_lights.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/landinglights_lod0.msh",
+											name = "landinglights",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.102112, 0.00268077, -0.0114894, 1, },
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_int.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/landinglights_g_lod0.msh",
+									name = "landinglights_g",
+									transf = { 0.258819, 0, 0.965926, 0, 0, 1, 0, 0, -0.965926, 0, 0.258819, 0, 3.98425, -0.00268077, -3.17395, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/emissive/helicopter_all_lights.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/positionlights_lod0.msh",
+									name = "positionlights",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+								},
+								{ 
+									animations = { 
+										strobe_lights = { 
+											params = { 
+												id = "::/vehicle/shared/ani/strobe_lights.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/emissive/helicopter_strobe_light.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/strobelights_lod0.msh",
+									name = "strobelights",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+								},
+								{ 
+									animations = { 
+										beacon_lights = { 
+											params = { 
+												id = "::/vehicle/shared/ani/beacon_lights.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/emissive/helicopter_all_lights.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/beaconlights_lod0.msh",
+									name = "beaconlights",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1.679, 0, -3.768, 1, },
+								},
+							},
+							name = "pitch_trim_loc",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -1.679, 0, 3.768, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+					},
+					name = "drone_scale_root",
+					transf = { 0.38, 0, 0, 0, 0, 0.38, 0, 0, 0, 0, 0.38, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 0,
+				visibleTo = 100,
+			},
+			{ 
+				node = {
+					children = {
+						{ 
+					children = {
+						{ 
+							animations = { 
+								pitch = { 
+									params = { 
+										id = "::/vehicle/helicopter/kaman_k_max/ani/pitch/pitch_trim_loc.ani",
+									},
+									type = "FILE_REF",
+								},
+							},
+							children = {
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_glass_lod.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/body_lod1.msh",
+									name = "body",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -2.04755, 0, -1.82985, 1, },
+								},
+								{ 
+									children = {
+										{ 
+											materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/w1_lod1.msh",
+											name = "w1",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.10955, 0, -0.4063, 1, },
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/w1_steering_lod1.msh",
+									name = "w1_steering",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 3.65, 0, -3.193, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/w2_rgt_lod1.msh",
+									name = "w2_rgt",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.5306, -1.64635, -3.5993, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/w2_rgt_lod1.msh",
+									name = "w2_lft",
+									transf = { -1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, -0.5306, 1.64635, -3.5993, 1, },
+								},
+								{ 
+									animations = { 
+										props_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_lft_lod1.msh",
+									name = "rotor_lft",
+									transf = { 0, 0.258819, 0.965926, 0, 0, 0.965926, -0.258819, 0, -1, 0, 0, 0, 0.0219, 0.565, -0.17075, 1, },
+								},
+								{ 
+									animations = { 
+										props_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_rgt_lod1.msh",
+									name = "rotor_rgt",
+									transf = { 0, -0.225801, 0.974173, 0, -1, 0, 0, 0, 0, -0.974173, -0.225801, 0, 0.0219, -0.5654, -0.17075, 1, },
+								},
+								{ 
+									animations = { 
+										props_blurred_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_blurred_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b_btm.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_b_lft_lod1.msh",
+									name = "rotor_b_lft",
+									transf = { 0, 0.258819, 0.965926, 0, 0, 0.965926, -0.258819, 0, -1, 0, 0, 0, 0.0219, 0.565, -0.17075, 1, },
+								},
+								{ 
+									animations = { 
+										props_blurred_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_blurred_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b_btm.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_b_rgt_lod1.msh",
+									name = "rotor_b_rgt",
+									transf = { 0, -0.224101, 0.974566, 0, -1, 0, 0, 0, 0, -0.974566, -0.224101, 0, 0.0219, -0.5654, -0.17075, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rudder_lod1.msh",
+									name = "rudder",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -7.9061, 0, -1.4199, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/elevator_lod1.msh",
+									name = "elevator",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -3.9467, 0, -2.22, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_int.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/interior_lod1.msh",
+									name = "interior",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1.9072, 0, -1.93055, 1, },
+								},
+								{ 
+									children = {
+										{ 
+											materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_glass_lod.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/glass1_lft_lod1.msh",
+											name = "glass1_lft",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0.788937, 0, 2.04855, 1, },
+										},
+									},
+									name = "glass_grp",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1.679, 0, -3.768, 1, },
+								},
+								{ 
+									animations = { 
+										close_wheels = { 
+											params = { 
+												id = "::/vehicle/helicopter/kaman_k_max/ani/close_wheels/landinglights_g.ani",
+											},
+											type = "FILE_REF",
+										},
+										open_wheels = { 
+											params = { 
+												id = "::/vehicle/helicopter/kaman_k_max/ani/open_wheels/landinglights_g.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									children = {
+										{ 
+											materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_glass_lod.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/landinglights_glass_lod1.msh",
+											name = "landinglights_glass",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.103375, 0.00330749, -0.00977117, 1, },
+										},
+										{ 
+											animations = { 
+												landing_light_off = { 
+													params = { 
+														id = "::/vehicle/shared/ani/landing_light_off.ani",
+													},
+													type = "FILE_REF",
+												},
+												landing_light_on = { 
+													params = { 
+														id = "::/vehicle/shared/ani/landing_light_on.ani",
+													},
+													type = "FILE_REF",
+												},
+											},
+											materials = { "::/vehicle/helicopter/emissive/helicopter_all_lights.mtl", },
+											mesh = "::/vehicle/helicopter/kaman_k_max/msh/landinglights_lod1.msh",
+											name = "landinglights",
+											transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.102112, 0.00268077, -0.0114894, 1, },
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max_int.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/landinglights_g_lod1.msh",
+									name = "landinglights_g",
+									transf = { 0.258819, 0, 0.965926, 0, 0, 1, 0, 0, -0.965926, 0, 0.258819, 0, 3.98425, -0.00268077, -3.17395, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/emissive/helicopter_all_lights.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/positionlights_lod1.msh",
+									name = "positionlights",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+								},
+								{ 
+									animations = { 
+										strobe_lights = { 
+											params = { 
+												id = "::/vehicle/shared/ani/strobe_lights.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/emissive/helicopter_strobe_light.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/strobelights_lod1.msh",
+									name = "strobelights",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+								},
+								{ 
+									animations = { 
+										beacon_lights = { 
+											params = { 
+												id = "::/vehicle/shared/ani/beacon_lights.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/emissive/helicopter_all_lights.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/beaconlights_lod1.msh",
+									name = "beaconlights",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1.679, 0, -3.768, 1, },
+								},
+							},
+							name = "pitch_trim_loc",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -1.679, 0, 3.768, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+					},
+					name = "drone_scale_root",
+					transf = { 0.38, 0, 0, 0, 0, 0.38, 0, 0, 0, 0, 0.38, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 100,
+				visibleTo = 300,
+			},
+			{ 
+				node = {
+					children = {
+						{ 
+					children = {
+						{ 
+							animations = { 
+								pitch = { 
+									params = { 
+										id = "::/vehicle/helicopter/kaman_k_max/ani/pitch/pitch_trim_loc.ani",
+									},
+									type = "FILE_REF",
+								},
+							},
+							children = {
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/body_lod2.msh",
+									name = "body",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -2.04755, 0, -1.82985, 1, },
+								},
+								{ 
+									animations = { 
+										props_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_lft_lod2.msh",
+									name = "rotor_lft",
+									transf = { 0, 0.258819, 0.965926, 0, 0, 0.965926, -0.258819, 0, -1, 0, 0, 0, 0.0219, 0.565, -0.17075, 1, },
+								},
+								{ 
+									animations = { 
+										props_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_rgt_lod2.msh",
+									name = "rotor_rgt",
+									transf = { 0, -0.225801, 0.974173, 0, -1, 0, 0, 0, 0, -0.974173, -0.225801, 0, 0.0219, -0.5654, -0.17075, 1, },
+								},
+								{ 
+									animations = { 
+										props_blurred_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_blurred_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b_btm.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_b_lft_lod2.msh",
+									name = "rotor_b_lft",
+									transf = { 0, 0.258819, 0.965926, 0, 0, 0.965926, -0.258819, 0, -1, 0, 0, 0, 0.0219, 0.565, -0.17075, 1, },
+								},
+								{ 
+									animations = { 
+										props_blurred_off = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_off.ani",
+											},
+											type = "FILE_REF",
+										},
+										props_blurred_on = { 
+											params = { 
+												id = "::/vehicle/shared/ani/props_blurred_on.ani",
+											},
+											type = "FILE_REF",
+										},
+									},
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_rotor_b_btm.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rotor_b_rgt_lod2.msh",
+									name = "rotor_b_rgt",
+									transf = { 0, -0.224101, 0.974566, 0, -1, 0, 0, 0, 0, -0.974566, -0.224101, 0, 0.0219, -0.5654, -0.17075, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/rudder_lod2.msh",
+									name = "rudder",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -7.9061, 0, -1.4199, 1, },
+								},
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/elevator_lod2.msh",
+									name = "elevator",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -3.9467, 0, -2.22, 1, },
+								},
+							},
+							name = "pitch_trim_loc",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -1.679, 0, 3.768, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+					},
+					name = "drone_scale_root",
+					transf = { 0.38, 0, 0, 0, 0, 0.38, 0, 0, 0, 0, 0.38, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 300,
+				visibleTo = 700,
+			},
+			{ 
+				node = {
+					children = {
+						{ 
+					children = {
+						{ 
+							animations = { 
+								pitch = { 
+									params = { 
+										id = "::/vehicle/helicopter/kaman_k_max/ani/pitch/pitch_trim_loc.ani",
+									},
+									type = "FILE_REF",
+								},
+							},
+							children = {
+								{ 
+									materials = { "::/vehicle/helicopter/kaman_k_max/mat/kaman_k_max.mtl", },
+									mesh = "::/vehicle/helicopter/kaman_k_max/msh/body_lod3.msh",
+									name = "body",
+									transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -2.04755, 0, -1.82985, 1, },
+								},
+							},
+							name = "pitch_trim_loc",
+							transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -1.679, 0, 3.768, 1, },
+						},
+					},
+					name = "RootNode",
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, },
+				},
+					},
+					name = "drone_scale_root",
+					transf = { 0.38, 0, 0, 0, 0, 0.38, 0, 0, 0, 0, 0.38, 0, 0, 0, 0, 1, },
+				},
+				visibleFrom = 700,
+				visibleTo = 3500,
+			},
+		},
+		metadata = { 
+			airVehicle = { 
+				axles = {
+					{ 
+						position = { -2.18327, 0.625283, },
+						radius = 0.625283,
+					},
+					{ 
+						position = { -2.18327, 0.62661, },
+						radius = 0.625283,
+					},
+				},
+				config = { 
+					axleRadii = { 0.625283, 0.625283, },
+					axles = { "w2_rgt", "w2_lft", },
+					fakeBogies = {
+						{ },
+						{ },
+						{ },
+						{ },
+					},
+					steeringParts = { },
+					wheelRadii = { 0.4, 0.4, },
+					wheels = { "w1", },
+				},
+				hasFlaps = true,
+				isHelicopter = true,
+				maxThrust = 80000,
+				timeToFullThrust = 3,
+				topSpeed = 52.7778,
+				weightEmpty = 2300,
+				wheels = {
+					{ 
+						position = { 11.259, 0.4, },
+						radius = 0.4,
+					},
+					{ 
+						position = { 11.259, 0.4, },
+						radius = 0.4,
+					},
+				},
+				wingArea = 3.409,
+			},
+			availability = { 
+				yearFrom = 1950,
+				yearTo = 0,
+			},
+			cost = { 
+				price = -1,
+			},
+			description = { 
+				description = _("DRONE_VEHICLE_DESCRIPTION"),
+				name = _("DRONE_VEHICLE_NAME"),
+			},
+			emissions = { 
+				noise = { 
+					score = 8,
+				},
+				pollution = { 
+					score = 0,
+				},
+			},
+			extent = { 
+				bbMax = { 5.61749, 7.56193, 5.47479, },
+				bbMin = { -10.0368, -7.63748, -0.0136, },
+			},
+			lightSourceList = { 
+				lights = {
+					{ 
+						angleMax = 35,
+						angleMin = 5,
+						color = { 0.815686, 0.758108, 0.700531, },
+						fadeOutStart = 400,
+						invertMask = true,
+						lightId = "20",
+						mask = 32,
+						meshId = "landinglights",
+						mode = "LIGHT",
+						radius = 20,
+						strength = 2,
+						transf = { -0.173648, 0, -0.984807, 0, 0, 1, 0, 0, 0.984807, 0, -0.173648, 0, 0, 0, 0, 1, },
+						type = "SPOT",
+						visibleFrom = -1,
+						visibleTo = 600,
+					},
+					{ 
+						color = { 0.886275, 0.0139023, 0.0139023, },
+						fadeOutStart = 400,
+						invertMask = true,
+						lightId = "",
+						mask = 32,
+						meshId = "beaconlights",
+						mode = "LIGHT",
+						radius = 2,
+						strength = 3,
+						transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -4, 0, 0.5, 1, },
+						type = "POINT",
+						visibleFrom = -1,
+						visibleTo = 600,
+					},
+					{ 
+						color = { 0.886275, 0.0139023, 0.0139023, },
+						fadeOutStart = 400,
+						invertMask = true,
+						lightId = "",
+						mask = 32,
+						meshId = "positionlights",
+						mode = "LIGHT",
+						radius = 2,
+						strength = 3,
+						transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.2, 1.15, -1, 1, },
+						type = "POINT",
+						visibleFrom = -1,
+						visibleTo = 600,
+					},
+					{ 
+						color = { 0, 0.47451, 0, },
+						fadeOutStart = 400,
+						invertMask = true,
+						lightId = "",
+						mask = 32,
+						meshId = "positionlights",
+						mode = "LIGHT",
+						radius = 2,
+						strength = 3,
+						transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -0.2, -1.15, -1, 1, },
+						type = "POINT",
+						visibleFrom = -1,
+						visibleTo = 600,
+					},
+					{ 
+						color = { 1, 1, 1, },
+						fadeOutStart = 400,
+						invertMask = true,
+						lightId = "",
+						mask = 32,
+						meshId = "strobelights",
+						mode = "LIGHT",
+						radius = 2,
+						strength = 5,
+						transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -8.5, 0, -0.5, 1, },
+						type = "POINT",
+						visibleFrom = -1,
+						visibleTo = 600,
+					},
+					{ 
+						color = { 0.886275, 0.0139023, 0.0139023, },
+						fadeOutStart = 400,
+						invertMask = true,
+						lightId = "",
+						mask = 32,
+						meshId = "beaconlights",
+						mode = "LIGHT",
+						radius = 2,
+						strength = 3,
+						transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -1.7, 0, 4.1, 1, },
+						type = "POINT",
+						visibleFrom = -1,
+						visibleTo = 600,
+					},
+					{ 
+						backFaceLit = true,
+						color = { 0.890196, 0.800471, 0.380515, },
+						fadeOutStart = 120,
+						invertMask = false,
+						lightId = "",
+						mask = 32,
+						meshId = "interior",
+						mode = "LIGHT",
+						radius = 2,
+						strength = 5,
+						transf = { 0.984807, 0, -0.173648, 0, 0, 1, 0, 0, 0.173648, 0, 0.984807, 0, 0, 0, 0.5, 1, },
+						type = "POINT",
+						visibleFrom = -1,
+						visibleTo = 200,
+					},
+				},
+			},
+			maintenance = { 
+				lifespan = 25000,
+				runningCosts = -1,
+			},
+			seatProvider = {
+				crewModels = { },
+				drivingLicense = "HELICOPTER",
+				seats = { },
+			},
+			soundConfig = { 
+				soundSet = { 
+					name = "::/vehicle/helicopter/shared/sound/helicopter_light.snd",
+				},
+			},
+			transformatorConfig = { 
+				skipFromLod = 3,
+				transformator = { 
+					name = "::/vehicle/shared/default_air.trf",
+				},
+			},
+			transportVehicle = { 
+				carrier = "AIR",
+				comfortFactor = 0,
+				compartments = {
+					{ 
+						loadConfigs = {
+							{ 
+								cargoEntry = { 
+									capacity = 12,
+									cargoTypeSet = { 
+										cargoClassesExcluded = { },
+										cargoClassesIncluded = { "GOODS", },
+										cargoTypesExcluded = { },
+										cargoTypesIncluded = { },
+									},
+									loadIndicator = "",
+									seats = { },
+								},
+								toHide = { },
+							},
+						},
+					},
+				},
+				engineTransportModes = { "HELICOPTER", },
+				filterTags = { "drone", },
+				loadSpeed = 4,
+				transportModes = { "HELICOPTER", },
+			},
+		},
+		version = 2,
+	}
+end
