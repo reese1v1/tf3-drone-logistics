@@ -37,7 +37,17 @@ function data()
 			-- omitting capacity/inNodes/outNodes keeps hasDepot=false so vehicle purchase UI stays closed.
 			local maintSubconstruction = {
 				laneLists = {},
-				models = {},
+				models = {
+					-- Roadside maintenance/parcel buffer boxes (also prevents "Empty subconstruction" rejection)
+					{
+						id = "::/assets/buildings/ind/boxes/box_metal.mdl",
+						transf = makeScaleTransf(1.0, 4.2, -4.4, 0.0),
+					},
+					{
+						id = "::/assets/buildings/ind/boxes/box_metal.mdl",
+						transf = makeScaleTransf(1.0, 2.8, -4.4, 0.0),
+					},
+				},
 				groundFaces = {},
 				rules = {},
 				tag = 0,
@@ -67,15 +77,6 @@ function data()
 					{
 						id = "::/stations/air/helipad/helipad_sm.mdl",
 						transf = makeScaleTransf(0.55, 0.0, 0.0, 0.02),
-					},
-					-- Roadside parcel buffer boxes
-					{
-						id = "::/assets/buildings/ind/boxes/box_metal.mdl",
-						transf = makeScaleTransf(1.0, 4.2, -4.4, 0.0),
-					},
-					{
-						id = "::/assets/buildings/ind/boxes/box_metal.mdl",
-						transf = makeScaleTransf(1.0, 2.8, -4.4, 0.0),
 					},
 				},
 				groundFaces = {
