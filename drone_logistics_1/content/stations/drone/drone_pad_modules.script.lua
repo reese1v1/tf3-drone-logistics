@@ -110,15 +110,22 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 	taxiLane.transf = transf.identity()
 	table.insert(stationSubconstruction.laneLists, taxiLane)
 
-	-- 5. Single continuous HELICOPTER pad laneList centered on custom D circle (local y = +0.35)
-	local padLaneCurve = {
+	-- 5. Two separate HELICOPTER laneLists matching vanilla heliport.script.lua & Stage 1/2 working hub
+	local l1Curve = {
 		{ { 0.0, PAD_CENTER_Y - 3.0, 0.0 }, { 0.0, PAD_CENTER_Y - 3.0, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 } },
-		{ { 0.0, PAD_CENTER_Y, 0.0 },       { 0.0, PAD_CENTER_Y, 0.0 },       { 0.0, PAD_CENTER_Y + 3.0, 0.0 }, { 0.0, PAD_CENTER_Y + 3.0, 0.0 } },
 	}
-	local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 30, 8, false)
-	padLane.transf = tf
-	table.insert(stationSubconstruction.laneLists, padLane)
-	local padLaneIdx = #stationSubconstruction.laneLists - 1
+	local l2Curve = {
+		{ { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y + 3.0, 0.0 }, { 0.0, PAD_CENTER_Y + 3.0, 0.0 } },
+	}
+	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 30, 8, false)
+	l1.transf = tf
+	table.insert(stationSubconstruction.laneLists, l1)
+	local l1Idx = #stationSubconstruction.laneLists - 1
+
+	local l2 = laneutil.createLane(l2Curve, { "HELICOPTER" }, 30, 8, false)
+	l2.transf = tf
+	table.insert(stationSubconstruction.laneLists, l2)
+	local l2Idx = #stationSubconstruction.laneLists - 1
 
 	-- 6. Terminal & LANDING/TAKEOFF runways
 	table.insert(station.terminals, {
@@ -130,20 +137,20 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 		passengersUnload = false,
 		personEdges = { { padPersonLaneIdx, 0 } },
 		personNodes = { { padPersonLaneIdx, 0 } },
-		vehicleNode = { padLaneIdx, 1 },
+		vehicleNode = { l2Idx, 0 },
 		transportModes = { "HELICOPTER" },
 		capacity = terminalCapacity,
 	})
 
 	table.insert(stationSubconstruction.runways, {
 		type = "LANDING",
-		node = { padLaneIdx, 0 },
-		edges = { { padLaneIdx, 0 } },
+		node = { l1Idx, 0 },
+		edges = { { l1Idx, 0 } },
 	})
 	table.insert(stationSubconstruction.runways, {
 		type = "TAKEOFF",
-		node = { padLaneIdx, 3 },
-		edges = { { padLaneIdx, 1 } },
+		node = { l2Idx, 1 },
+		edges = { { l1Idx, 0 }, { l2Idx, 0 } },
 	})
 end
 

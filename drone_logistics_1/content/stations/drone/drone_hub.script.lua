@@ -86,15 +86,24 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		table.insert(stationSubconstruction.laneLists, taxiLane)
 	end
 
-	-- Single continuous HELICOPTER laneList matching Stage 1 verified ap_terminal_heli pattern
-	local padLaneCurve = {
-		{ { x, cy - 3.0, z }, { x, cy - 3.0, z }, { x, cy, z },       { x, cy, z } },
-		{ { x, cy, z },       { x, cy, z },       { x, cy + 3.0, z }, { x, cy + 3.0, z } },
+	-- Two separate HELICOPTER laneLists matching vanilla heliport.script.lua & Stage 1/2 working layout:
+	--   l1: LANDING entry (x, cy - 3.0) -> pad center (x, cy)
+	--   l2: pad center (x, cy) -> TAKEOFF exit (x, cy + 3.0)
+	local l1Curve = {
+		{ { x, cy - 3.0, z }, { x, cy - 3.0, z }, { x, cy, z }, { x, cy, z } },
 	}
-	local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 30, 8, false)
-	padLane.transf = transf.identity()
-	table.insert(stationSubconstruction.laneLists, padLane)
-	local padLaneIdx = #stationSubconstruction.laneLists - 1
+	local l2Curve = {
+		{ { x, cy, z }, { x, cy, z }, { x, cy + 3.0, z }, { x, cy + 3.0, z } },
+	}
+	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 30, 8, false)
+	l1.transf = transf.identity()
+	table.insert(stationSubconstruction.laneLists, l1)
+	local l1Idx = #stationSubconstruction.laneLists - 1
+
+	local l2 = laneutil.createLane(l2Curve, { "HELICOPTER" }, 30, 8, false)
+	l2.transf = transf.identity()
+	table.insert(stationSubconstruction.laneLists, l2)
+	local l2Idx = #stationSubconstruction.laneLists - 1
 
 	local personEdges = isPrimary
 		and { { padPersonLaneIdx, 0 }, { padPersonLaneIdx, 1 } }
@@ -112,20 +121,20 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		passengersUnload = false,
 		personEdges = personEdges,
 		personNodes = personNodes,
-		vehicleNode = { padLaneIdx, 1 },
+		vehicleNode = { l2Idx, 0 },
 		transportModes = { "HELICOPTER" },
 		capacity = CFG.terminalCapacity,
 	})
 
 	table.insert(stationSubconstruction.runways, {
 		type = "LANDING",
-		node = { padLaneIdx, 0 },
-		edges = { { padLaneIdx, 0 } },
+		node = { l1Idx, 0 },
+		edges = { { l1Idx, 0 } },
 	})
 	table.insert(stationSubconstruction.runways, {
 		type = "TAKEOFF",
-		node = { padLaneIdx, 3 },
-		edges = { { padLaneIdx, 1 } },
+		node = { l2Idx, 1 },
+		edges = { { l1Idx, 0 }, { l2Idx, 0 } },
 	})
 end
 
@@ -163,8 +172,9 @@ function data()
 			local hangarCurve1 = {
 				{ { 12.0, 1.0, 0.0 }, { 12.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 } },
 			}
+			-- Connect hangar taxiway directly to primary pad LANDING entry node (-9.0, -2.0, 0.0), matching vanilla heliport.script.lua
 			local hangarCurve2 = {
-				{ { 1.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 }, { -9.0, 1.0, 0.0 }, { -9.0, 1.0, 0.0 } },
+				{ { 1.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 }, { -9.0, -2.0, 0.0 }, { -9.0, -2.0, 0.0 } },
 			}
 
 			local hLane1 = laneutil.createLane(hangarCurve1, transportModes, 30, 8, false)
