@@ -51,10 +51,21 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 	local padPersonLaneIdx = primaryPersonLaneIdx
 
 	if not isPrimary then
-		-- Extra initial pad uses custom 16m x 16m drone_pad_module.mdl with flat terrain alignment
+		-- Extra initial pad uses custom 16m x 16m drone_pad_module.mdl with asphalt groundFace (clears grass) + flat terrain alignment
 		table.insert(stationSubconstruction.models, {
 			id = "models/drone_pad_module.mdl",
 			transf = transf.rotZTransl(0, vec3.new(x, y, z)),
+		})
+		table.insert(stationSubconstruction.groundFaces, {
+			face = {
+				{ x - PAD_MOD_HALF, y - PAD_MOD_HALF, z, 1.0 },
+				{ x + PAD_MOD_HALF, y - PAD_MOD_HALF, z, 1.0 },
+				{ x + PAD_MOD_HALF, y + PAD_MOD_HALF, z, 1.0 },
+				{ x - PAD_MOD_HALF, y + PAD_MOD_HALF, z, 1.0 },
+			},
+			modes = {
+				{ type = "FILL", key = "::/terrain/materials/asphalt_01/asphalt_01.gtex" },
+			},
 		})
 		table.insert(stationSubconstruction.terrainAlignmentLists, {
 			type = "EQUAL",
@@ -124,6 +135,16 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		vehicleNode = { l2Idx, 0 },
 		transportModes = { "HELICOPTER" },
 		capacity = CFG.terminalCapacity,
+		-- Prevent TF3 line_manager_panel.tl:251 crash on cargo-only terminals (getCargoClassId(nil))
+		cargoTransferSpeeds = {
+			{
+				cargoTypeSet = {
+					cargoClassesIncluded = { "UNIVERSAL" },
+				},
+				loadSpeedModifier = 1.0,
+				length = 24.0,
+			},
+		},
 	})
 
 	table.insert(stationSubconstruction.runways, {
@@ -212,7 +233,20 @@ function data()
 						transf = transf.identity(),
 					},
 				},
-				groundFaces = {},
+				-- Suppress TF3 grass/foliage tufts poking through the 0.08m concrete apron
+				groundFaces = {
+					{
+						face = {
+							{ -19.0, -16.0, 0.0, 1.0 },
+							{ 19.0, -16.0, 0.0, 1.0 },
+							{ 19.0, 16.0, 0.0, 1.0 },
+							{ -19.0, 16.0, 0.0, 1.0 },
+						},
+						modes = {
+							{ type = "FILL", key = "::/terrain/materials/asphalt_01/asphalt_01.gtex" },
+						},
+					},
+				},
 				terrainAlignmentLists = {
 					{
 						type = "EQUAL",
@@ -277,9 +311,9 @@ function data()
 				stationSubconstruction,
 			}
 
-			-- Snap south apron edge (y = -16.0) tightly to adjacent city street
+			-- Snap south apron edge (y = -16.0) cleanly outside road sidewalk/border to avoid clipping
 			result.snapPoint = {
-				transf = transf.rotZTransl(0, vec3.new(0, -17.5, 0)),
+				transf = transf.rotZTransl(0, vec3.new(0, -21.0, 0)),
 				snapToBaseEdgeTypes = { "STREET" },
 			}
 

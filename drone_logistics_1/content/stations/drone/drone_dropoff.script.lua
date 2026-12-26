@@ -75,7 +75,20 @@ function data()
 						transf = transf.identity(),
 					},
 				},
-				groundFaces = {},
+				-- Suppress TF3 grass/foliage tufts poking through the 0.06m concrete slab
+				groundFaces = {
+					{
+						face = {
+							{ -6.0, -6.0, 0.0, 1.0 },
+							{ 6.0, -6.0, 0.0, 1.0 },
+							{ 6.0, 6.0, 0.0, 1.0 },
+							{ -6.0, 6.0, 0.0, 1.0 },
+						},
+						modes = {
+							{ type = "FILL", key = "::/terrain/materials/asphalt_01/asphalt_01.gtex" },
+						},
+					},
+				},
 				terrainAlignmentLists = {
 					{
 						type = "EQUAL",
@@ -143,6 +156,16 @@ function data()
 				vehicleNode = { padLaneIdx, 1 },
 				transportModes = { "HELICOPTER" },
 				capacity = CFG.terminalCapacity,
+				-- Prevent TF3 line_manager_panel.tl:251 crash on cargo-only terminals (getCargoClassId(nil))
+				cargoTransferSpeeds = {
+					{
+						cargoTypeSet = {
+							cargoClassesIncluded = { "UNIVERSAL" },
+						},
+						loadSpeedModifier = 1.0,
+						length = 24.0,
+					},
+				},
 			}
 			table.insert(station.terminals, terminal)
 
@@ -171,9 +194,9 @@ function data()
 				stationSubconstruction,
 			}
 
-			-- Snap tightly to adjacent city street
+			-- Snap cleanly outside road sidewalk/border to avoid clipping the 12m x 12m apron
 			result.snapPoint = {
-				transf = transf.rotZTransl(0, vec3.new(0, -7.5, 0)),
+				transf = transf.rotZTransl(0, vec3.new(0, -9.5, 0)),
 				snapToBaseEdgeTypes = { "STREET" },
 			}
 

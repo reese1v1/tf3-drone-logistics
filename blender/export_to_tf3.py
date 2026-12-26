@@ -839,6 +839,9 @@ def export_delivery_drone():
     for obj in sorted(bpy.data.objects, key=lambda x: x.name):
         if obj.type != "MESH" or obj.parent is None or obj.parent.name != "drone_root":
             continue
+        # cargo_box_01 is now driven dynamically by TF3 native loadIndicator.cargoBay (hidden when empty)
+        if obj.name == "cargo_box_01":
+            continue
         msh_fn, used_mtls, tris = export_mesh_object(obj, msh_dir, obj.name, mat_dir, "mat/", exported_mats)
         total_tris += tris
         loc = obj.location
@@ -915,7 +918,8 @@ return {{
 \t\t\t\tchildren = {{
 \t\t\t\t\t{{
 \t\t\t\t\t\tname = "drone_root",
-\t\t\t\t\t\ttransf = {fmt_transf_col_major(0.0, 0.0, 0.0, 1.25)},
+\t\t\t\t\t\t-- Shift back -2.21m to align symmetric drone center with kaman_k_max extent center (-2.20965, 0, 0)
+\t\t\t\t\t\ttransf = {fmt_transf_col_major(-2.21, 0.0, 0.0, 1.25)},
 \t\t\t\t\t\tchildren = {{
 {chr(10).join(children_lua)}
 \t\t\t\t\t\t}},
@@ -990,6 +994,23 @@ return {{
 \t\t\t\t}},
 \t\t\t}},
 \t\t}},
+\t\tloadIndicator = {{
+\t\t\tconfigs = {{
+\t\t\t\tbay_0 = {{
+\t\t\t\t\tcargoBay = {{
+\t\t\t\t\t\tbbMax = {{ 0.45, 0.32, 0.52, }},
+\t\t\t\t\t\tbbMin = {{ -0.45, -0.32, 0.13, }},
+\t\t\t\t\t\tcapacity = 12,
+\t\t\t\t\t\tcargoFormats = {{ "SMALL", }},
+\t\t\t\t\t\tchildId = "drone_root",
+\t\t\t\t\t\tgridSize = {{ }},
+\t\t\t\t\t\tsizePolicy = "BEST_FIT",
+\t\t\t\t\t\ttype = "DISCRETE",
+\t\t\t\t\t}},
+\t\t\t\t}},
+\t\t\t}},
+\t\t\tslots = {{ }},
+\t\t}},
 \t\tmaintenance = {{
 \t\t\tlifespan = 25000,
 \t\t\trunningCosts = 15000,
@@ -1025,7 +1046,7 @@ return {{
 \t\t\t\t\t\t\t\t\tcargoTypesExcluded = {{ }},
 \t\t\t\t\t\t\t\t\tcargoTypesIncluded = {{ }},
 \t\t\t\t\t\t\t\t}},
-\t\t\t\t\t\t\t\tloadIndicator = "",
+\t\t\t\t\t\t\t\tloadIndicator = "bay_0",
 \t\t\t\t\t\t\t\tseats = {{ }},
 \t\t\t\t\t\t\t}},
 \t\t\t\t\t\t\ttoHide = {{ }},

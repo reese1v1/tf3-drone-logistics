@@ -74,6 +74,13 @@ local function modifyModel(fileName, data)
 		end
 	end
 
+	if md.loadIndicator and md.loadIndicator.configs and md.loadIndicator.configs.bay_0 and md.loadIndicator.configs.bay_0.cargoBay then
+		local cb = md.loadIndicator.configs.bay_0.cargoBay
+		if type(cb.capacity) == "number" then
+			cb.capacity = cb.capacity * state.capacityMult
+		end
+	end
+
 	if md.availability then
 		md.availability.yearFrom = state.yearFrom
 	end

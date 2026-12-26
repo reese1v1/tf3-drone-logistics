@@ -19,7 +19,8 @@ return {
 				children = {
 					{
 						name = "drone_root",
-						transf = { 1.250000, 0.000000, 0, 0, -0.000000, 1.250000, 0, 0, 0, 0, 1.250000, 0, 0.000000, 0.000000, 0.000000, 1, },
+						-- Shift back -2.21m to align symmetric drone center with kaman_k_max extent center (-2.20965, 0, 0)
+						transf = { 1.250000, 0.000000, 0, 0, -0.000000, 1.250000, 0, 0, 0, 0, 1.250000, 0, -2.210000, 0.000000, 0.000000, 1, },
 						children = {
 						{
 							materials = { "mat/mat_rubber.mtl", },
@@ -53,12 +54,6 @@ return {
 							mesh = "msh/body_lod0.msh",
 							name = "body",
 							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
-						},
-						{
-							materials = { "mat/mat_cargo_box.mtl", "mat/mat_cargo_kraft.mtl", "mat/mat_cargo_strap.mtl", "mat/mat_chassis_slate.mtl", "mat/mat_aluminum.mtl", "mat/mat_cargo_label.mtl", },
-							mesh = "msh/cargo_box_01_lod0.msh",
-							name = "cargo_box_01",
-							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.320000, 1, },
 						},
 						{
 							materials = { "mat/mat_emit_red.mtl", },
@@ -249,6 +244,23 @@ return {
 				},
 			},
 		},
+		loadIndicator = {
+			configs = {
+				bay_0 = {
+					cargoBay = {
+						bbMax = { 0.45, 0.32, 0.52, },
+						bbMin = { -0.45, -0.32, 0.13, },
+						capacity = 12,
+						cargoFormats = { "SMALL", },
+						childId = "drone_root",
+						gridSize = { },
+						sizePolicy = "BEST_FIT",
+						type = "DISCRETE",
+					},
+				},
+			},
+			slots = { },
+		},
 		maintenance = {
 			lifespan = 25000,
 			runningCosts = 15000,
@@ -284,7 +296,7 @@ return {
 									cargoTypesExcluded = { },
 									cargoTypesIncluded = { },
 								},
-								loadIndicator = "",
+								loadIndicator = "bay_0",
 								seats = { },
 							},
 							toHide = { },

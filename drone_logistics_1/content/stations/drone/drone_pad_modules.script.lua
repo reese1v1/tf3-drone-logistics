@@ -73,11 +73,26 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 		})
 	end
 
-	-- 2. Terrain alignment (16m x 16m flat concrete pad; model provides its own painted pad surface)
+	-- 2. Ground face (suppresses TF3 grass/foliage tufts poking through the concrete slab) + terrain alignment
 	local p1 = transformPoint(tf, -PAD_HALF, -PAD_HALF, 0.0)
 	local p2 = transformPoint(tf,  PAD_HALF, -PAD_HALF, 0.0)
 	local p3 = transformPoint(tf,  PAD_HALF,  PAD_HALF, 0.0)
 	local p4 = transformPoint(tf, -PAD_HALF,  PAD_HALF, 0.0)
+
+	if not stationSubconstruction.groundFaces then
+		stationSubconstruction.groundFaces = {}
+	end
+	table.insert(stationSubconstruction.groundFaces, {
+		face = {
+			{ p1[1], p1[2], p1[3], 1.0 },
+			{ p2[1], p2[2], p2[3], 1.0 },
+			{ p3[1], p3[2], p3[3], 1.0 },
+			{ p4[1], p4[2], p4[3], 1.0 },
+		},
+		modes = {
+			{ type = "FILL", key = "::/terrain/materials/asphalt_01/asphalt_01.gtex" },
+		},
+	})
 
 	if not stationSubconstruction.terrainAlignmentLists then
 		stationSubconstruction.terrainAlignmentLists = {}
@@ -102,10 +117,21 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 	local padPersonLaneIdx = #stationSubconstruction.laneLists - 1
 
 	-- 4. Dedicated hub-space HELICOPTER taxi lane linking hangar apron to pad landing entry
+	--    East expansion row (slots 1004/1005) routes cleanly around hub_hangar [1.12..17.69] x [-2.83..14.09]
 	local worldLanding = transformPoint(tf, 0.0, PAD_CENTER_Y - 3.0, 0.0)
-	local taxiCurve = {
-		{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, worldLanding, worldLanding },
-	}
+	local taxiCurve
+	if worldLanding[1] > 18.0 then
+		local detourY = (worldLanding[2] >= 0.0) and 15.2 or -4.0
+		taxiCurve = {
+			{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, { 0.0, detourY, 0.0 }, { 0.0, detourY, 0.0 } },
+			{ { 0.0, detourY, 0.0 }, { 0.0, detourY, 0.0 }, { 20.0, detourY, 0.0 }, { 20.0, detourY, 0.0 } },
+			{ { 20.0, detourY, 0.0 }, { 20.0, detourY, 0.0 }, worldLanding, worldLanding },
+		}
+	else
+		taxiCurve = {
+			{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, worldLanding, worldLanding },
+		}
+	end
 	local taxiLane = laneutil.createLane(taxiCurve, { "HELICOPTER" }, 10, 8, false)
 	taxiLane.transf = transf.identity()
 	table.insert(stationSubconstruction.laneLists, taxiLane)
@@ -140,6 +166,16 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 		vehicleNode = { l2Idx, 0 },
 		transportModes = { "HELICOPTER" },
 		capacity = terminalCapacity,
+		-- Prevent TF3 line_manager_panel.tl:251 crash on cargo-only terminals (getCargoClassId(nil))
+		cargoTransferSpeeds = {
+			{
+				cargoTypeSet = {
+					cargoClassesIncluded = { "UNIVERSAL" },
+				},
+				loadSpeedModifier = 1.0,
+				length = 24.0,
+			},
+		},
 	})
 
 	table.insert(stationSubconstruction.runways, {
