@@ -3,7 +3,6 @@ local transf = require "::/scripts/mat4.tl"
 local laneutil = require "::/scripts/construction/laneutil.lua"
 local modulesutil = require "::/scripts/construction/modulesutil.lua"
 
--- Stage 1 MVP placeholder config (mirrors drone_config.lua; loaded directly to avoid mod-id require quirks)
 local CFG = {
 	filterTag = "drone",
 	cargoClassesIncluded = { "GOODS" },
@@ -21,52 +20,58 @@ local CFG = {
 	noiseCrowded = 24,
 }
 
--- Extra compact pad offsets (pad 1 keeps exact vanilla heliport coordinates)
+-- Anchor coordinates matching custom Blender 38m x 32m drone_hub.mdl
+-- (hub_apron [-19, 19] x [-16, 16], main D pad center at (-9.0, 1.0, 0.0))
+local PRIMARY_PAD_CENTER = { -9.0, 1.0, 0.0 }
+local HANGAR_TAXI_NODE = { 1.0, 1.0, 0.0 }
+local CARGO_ACCESS_NODE = { 0.0, -15.5, 0.0 }
+local PAD_MOD_HALF = 8.0
+local PAD_MOD_CIRCLE_Y = 0.35
+
+-- Extra initial pads (placed as 16m x 16m drone_pad_module.mdl adjacent to hub, zero overlap)
 local EXTRA_PAD_POSITIONS = {
-	{ -29.0, 26.0, 0.0 },
-	{ -9.0, 26.0, 0.0 },
-	{ -9.0, 3.975, 0.0 },
+	{ -29.0,  0.0, 0.0 }, -- Pad 2: west of hub (x in [-37, -21], y in [-8, 8])
+	{ -10.0, 26.0, 0.0 }, -- Pad 3: north-west of hub (x in [-18, -2], y in [18, 34])
+	{   8.0, 26.0, 0.0 }, -- Pad 4: north-east of hub (x in [0, 16], y in [18, 34])
 }
 
--- Expandable drone_landing_module slot layout (16m x 16m each, spacing = { 8, 8, 8, 8 }).
--- Strictly outside apron [-50, 49] x [-54, 53], heliport.mdl [-1.56, 48.83] x [-15.41, 48.80],
--- heliport_terminal.mdl [-50.73, 47.30] x [-49.57, 21.58], south street (y ~ -60),
--- and initial pads 1..4 (y in [-1.93, 30.54], x in [-36.61, -6.12]).
+-- 6 expandable drone_landing_module slots (16m x 16m each, strictly outside hub & initial pads 2..4)
 local MODULE_SLOTS = {
-	-- North expansion row (local -Y faces south toward hub)
-	{ id = 1000, pos = { -36.0, 62.0, 0.0 }, rotZ = 0.0 },
-	{ id = 1001, pos = { -18.0, 62.0, 0.0 }, rotZ = 0.0 },
-	{ id = 1002, pos = {   0.0, 62.0, 0.0 }, rotZ = 0.0 },
-	{ id = 1003, pos = {  18.0, 62.0, 0.0 }, rotZ = 0.0 },
-	-- West expansion row (rotZ = +90 deg so local -Y faces east toward hub)
-	{ id = 1004, pos = { -60.0, 34.0, 0.0 }, rotZ = math.pi * 0.5 },
-	{ id = 1005, pos = { -60.0, 16.0, 0.0 }, rotZ = math.pi * 0.5 },
+	{ id = 1000, pos = { -29.0,  26.0, 0.0 }, rotZ = 0.0 },
+	{ id = 1001, pos = { -29.0,  44.0, 0.0 }, rotZ = 0.0 },
+	{ id = 1002, pos = { -10.0,  44.0, 0.0 }, rotZ = 0.0 },
+	{ id = 1003, pos = {   8.0,  44.0, 0.0 }, rotZ = 0.0 },
+	-- East expansion row (rotZ = -90 deg so local -Y faces west toward hub)
+	{ id = 1004, pos = {  29.0,   8.0, 0.0 }, rotZ = -math.pi * 0.5 },
+	{ id = 1005, pos = {  29.0, -10.0, 0.0 }, rotZ = -math.pi * 0.5 },
 }
-
-local function makeScaleTransf(s, tx, ty, tz)
-	return {
-		s, 0, 0, 0,
-		0, s, 0, 0,
-		0, 0, s, 0,
-		tx or 0, ty or 0, tz or 0, 1,
-	}
-end
 
 local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLaneIdx, isPrimary)
-	local c1 = {
-		{ { x, y, z }, { x, y, z }, { x - 1.0, y, z }, { x - 1.0, y, z } },
-	}
-	local c2 = {
-		{ { x - 1.0, y, z }, { x - 1.0, y, z }, { x - 2.5, y, z }, { x - 2.5, y, z } },
-	}
-
-	-- Give extra pads their own dedicated PERSON/CARGO lane linked to (-47, -15, 0)
-	-- and a HELICOPTER taxi lane linking to the hangar apron (-12, 3.975, 0),
-	-- avoiding shared terminal lane collisions when switching alternative terminals.
+	local cy = isPrimary and y or (y + PAD_MOD_CIRCLE_Y)
 	local padPersonLaneIdx = primaryPersonLaneIdx
+
 	if not isPrimary then
+		-- Extra initial pad uses custom 16m x 16m drone_pad_module.mdl with flat terrain alignment
+		table.insert(stationSubconstruction.models, {
+			id = "models/drone_pad_module.mdl",
+			transf = transf.rotZTransl(0, vec3.new(x, y, z)),
+		})
+		table.insert(stationSubconstruction.terrainAlignmentLists, {
+			type = "EQUAL",
+			faces = {
+				{
+					{ x - PAD_MOD_HALF, y - PAD_MOD_HALF, z },
+					{ x + PAD_MOD_HALF, y - PAD_MOD_HALF, z },
+					{ x + PAD_MOD_HALF, y + PAD_MOD_HALF, z },
+					{ x - PAD_MOD_HALF, y + PAD_MOD_HALF, z },
+				},
+			},
+			slopeLow = 0.3,
+			slopeHigh = 0.6,
+		})
+
 		local padPersonCurve = {
-			{ { x - 3.0, y, z }, { x - 3.0, y, z }, { -47.0, -15.0, z }, { -47.0, -15.0, z } },
+			{ { x, y - 5.0, z }, { x, y - 5.0, z }, CARGO_ACCESS_NODE, CARGO_ACCESS_NODE },
 		}
 		local padPersonLane = laneutil.createLane(padPersonCurve, { "PERSON", "CARGO" }, 10, 8, false)
 		padPersonLane.transf = transf.identity()
@@ -74,22 +79,22 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		padPersonLaneIdx = #stationSubconstruction.laneLists - 1
 
 		local taxiCurve = {
-			{ { -12.0, 3.975, z }, { -12.0, 3.975, z }, { x, y, z }, { x, y, z } },
+			{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, { x, cy - 3.0, z }, { x, cy - 3.0, z } },
 		}
 		local taxiLane = laneutil.createLane(taxiCurve, { "HELICOPTER" }, 10, 8, false)
 		taxiLane.transf = transf.identity()
 		table.insert(stationSubconstruction.laneLists, taxiLane)
 	end
 
-	local l1 = laneutil.createLane(c1, { "HELICOPTER" }, 30, 8, false)
-	l1.transf = transf.identity()
-	table.insert(stationSubconstruction.laneLists, l1)
-	local l1Idx = #stationSubconstruction.laneLists - 1
-
-	local l2 = laneutil.createLane(c2, { "HELICOPTER" }, 30, 8, false)
-	l2.transf = transf.identity()
-	table.insert(stationSubconstruction.laneLists, l2)
-	local l2Idx = #stationSubconstruction.laneLists - 1
+	-- Single continuous HELICOPTER laneList matching Stage 1 verified ap_terminal_heli pattern
+	local padLaneCurve = {
+		{ { x, cy - 3.0, z }, { x, cy - 3.0, z }, { x, cy, z },       { x, cy, z } },
+		{ { x, cy, z },       { x, cy, z },       { x, cy + 3.0, z }, { x, cy + 3.0, z } },
+	}
+	local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 30, 8, false)
+	padLane.transf = transf.identity()
+	table.insert(stationSubconstruction.laneLists, padLane)
+	local padLaneIdx = #stationSubconstruction.laneLists - 1
 
 	local personEdges = isPrimary
 		and { { padPersonLaneIdx, 0 }, { padPersonLaneIdx, 1 } }
@@ -107,27 +112,20 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		passengersUnload = false,
 		personEdges = personEdges,
 		personNodes = personNodes,
-		vehicleNode = { l2Idx, 0 },
+		vehicleNode = { padLaneIdx, 1 },
 		transportModes = { "HELICOPTER" },
 		capacity = CFG.terminalCapacity,
 	})
 
 	table.insert(stationSubconstruction.runways, {
 		type = "LANDING",
-		node = { l1Idx, 0 },
-		edges = { { l1Idx, 0 } },
+		node = { padLaneIdx, 0 },
+		edges = { { padLaneIdx, 0 } },
 	})
 	table.insert(stationSubconstruction.runways, {
 		type = "TAKEOFF",
-		node = { l2Idx, 1 },
-		edges = { { l1Idx, 0 }, { l2Idx, 0 } },
-	})
-
-	-- Always place a scaled pad marker directly beneath each terminal center
-	-- (so primary pad terminal icon "1" aligns visually with its landing ring)
-	table.insert(stationSubconstruction.models, {
-		id = "::/stations/air/helipad/helipad_sm.mdl",
-		transf = makeScaleTransf(0.55, x - 1.0, y, z + 0.02),
+		node = { padLaneIdx, 3 },
+		edges = { { padLaneIdx, 1 } },
 	})
 end
 
@@ -147,12 +145,12 @@ function data()
 
 			local transportModes = { "HELICOPTER" }
 
-			-- Subconstruction 1: Drone Hangar / Depot (isolated with filterTags = { "drone" })
+			-- Subconstruction 1: Custom Drone Hangar / Depot (isolated with filterTags = { "drone" })
 			local hangarSubconstruction = {
 				laneLists = {},
 				models = {
 					{
-						id = "::/stations/air/heliport/heliport.mdl",
+						id = "models/drone_hub_hangar.mdl",
 						transf = transf.identity(),
 					},
 				},
@@ -163,13 +161,10 @@ function data()
 			}
 
 			local hangarCurve1 = {
-				{ { 48.02200, 3.97500, 0.0 }, { 48.02199, 3.97500, 0.0 }, { 0.23201, 3.97500, 0.0 }, { 0.23200, 3.97500, 0.0 } },
+				{ { 12.0, 1.0, 0.0 }, { 12.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 } },
 			}
 			local hangarCurve2 = {
-				{ { 0.23200, 3.97500, 0.0 }, { 0.23200, 3.97500, 0.0 }, { -12.0, 3.97500, 0.0 }, { -12.0, 3.97500, 0.0 } },
-				{ { -12.0, 3.97500, 0.0 }, { -12.0, 3.97500, 0.0 }, { -29.0, 3.97500, 0.0 }, { -29.0, 3.97500, 0.0 } },
-				{ { -11.93999, 3.97500, 0.0 }, { -14.0, 3.97500, 0.0 }, { -14.0, 7.0, 0.0 } },
-				{ { -14.0, 7.0, 0.0 }, { -14.0, 21.5, 0.0 } },
+				{ { 1.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 }, { -9.0, 1.0, 0.0 }, { -9.0, 1.0, 0.0 } },
 			}
 
 			local hLane1 = laneutil.createLane(hangarCurve1, transportModes, 30, 8, false)
@@ -187,15 +182,15 @@ function data()
 				outNodes = { { 0, 0 } },
 				catchmentArea = {
 					radius = CFG.depotCatchmentRadius,
-					position = { 0, 15, 0 },
+					position = { 0, 0, 0 },
 				},
 				maintenancePool = CFG.maintenancePool,
 				filterTags = { CFG.filterTag },
 			}
 
-			-- Subconstruction 2: Cargo Transfer Station + Landing Pads
+			-- Subconstruction 2: Custom 38m x 32m Cargo Transfer Hub + Landing Pads
 			local apronFaces = {
-				{ { -50.0, -54.0, 0.0 }, { 49.0, -54.0, 0.0 }, { 49.0, 53.0, 0.0 }, { -50.0, 53.0, 0.0 } },
+				{ { -19.0, -16.0, 0.0 }, { 19.0, -16.0, 0.0 }, { 19.0, 16.0, 0.0 }, { -19.0, 16.0, 0.0 } },
 			}
 
 			local stationSubconstruction = {
@@ -203,23 +198,11 @@ function data()
 				laneLists = {},
 				models = {
 					{
-						id = "::/stations/air/heliport/heliport_terminal.mdl",
+						id = "models/drone_hub_station.mdl",
 						transf = transf.identity(),
 					},
 				},
-				groundFaces = {
-					{
-						face = {
-							{ -50.0, -54.0, 0.0, 1.0 },
-							{ 49.0, -54.0, 0.0, 1.0 },
-							{ 49.0, 53.0, 0.0, 1.0 },
-							{ -50.0, 53.0, 0.0, 1.0 },
-						},
-						modes = {
-							{ type = "FILL", key = "::/stations/air/heliport/heliport.gtex" },
-						},
-					},
-				},
+				groundFaces = {},
 				terrainAlignmentLists = {
 					{
 						type = "EQUAL",
@@ -244,14 +227,14 @@ function data()
 				},
 			}
 
-			-- Cargo access & terminal waiting lanes (matching vanilla heliport coordinates)
+			-- Street-edge cargo connection lane along south road boundary (y = -15.5)
 			local inCurve = {
-				{ { 47.0, -52.0, 0.0 }, { 47.0, -52.0, 0.0 }, { -47.0, -52.0, 0.0 }, { -47.0, -52.0, 0.0 } },
-				{ { -47.0, -52.0, 0.0 }, { -47.0, -52.0, 0.0 }, { -47.0, -15.0, 0.0 }, { -47.0, -15.0, 0.0 } },
+				{ { -18.0, -15.5, 0.0 }, { -18.0, -15.5, 0.0 }, { 0.0, -15.5, 0.0 }, { 0.0, -15.5, 0.0 } },
+				{ { 0.0, -15.5, 0.0 },   { 0.0, -15.5, 0.0 },   { 18.0, -15.5, 0.0 }, { 18.0, -15.5, 0.0 } },
 			}
 			local termCurve = {
-				{ { -47.0, 21.5, 0.0 }, { -47.0, 21.5, 0.0 }, { -47.0, 3.25, 0.0 }, { -47.0, 3.25, 0.0 } },
-				{ { -47.0, 3.25, 0.0 }, { -47.0, 3.25, 0.0 }, { -47.0, -15.0, 0.0 }, { -47.0, -15.0, 0.0 } },
+				{ { 0.0, -15.5, 0.0 },  { 0.0, -15.5, 0.0 },  { -9.0, -12.0, 0.0 }, { -9.0, -12.0, 0.0 } },
+				{ { -9.0, -12.0, 0.0 }, { -9.0, -12.0, 0.0 }, { -9.0, -7.0, 0.0 },  { -9.0, -7.0, 0.0 } },
 			}
 
 			local inLane = laneutil.createLane(inCurve, { "PERSON", "CARGO" }, 10, 8, true)
@@ -261,10 +244,10 @@ function data()
 			table.insert(stationSubconstruction.laneLists, termLane)
 			local personLaneIdx = #stationSubconstruction.laneLists - 1
 
-			-- Primary pad (exact vanilla heliport landing/takeoff coordinates)
-			addPad(stationSubconstruction, station, -29.0, 3.975, 0.0, personLaneIdx, true)
+			-- Primary pad centered on painted D circle (-9.0, 1.0, 0.0)
+			addPad(stationSubconstruction, station, PRIMARY_PAD_CENTER[1], PRIMARY_PAD_CENTER[2], PRIMARY_PAD_CENTER[3], personLaneIdx, true)
 
-			-- Optional extra pads
+			-- Optional extra initial pads (placed as custom 16m x 16m drone_pad_module.mdl)
 			local extraCount = padCount - 1
 			for i = 1, math.min(extraCount, #EXTRA_PAD_POSITIONS) do
 				local pos = EXTRA_PAD_POSITIONS[i]
@@ -284,8 +267,9 @@ function data()
 				stationSubconstruction,
 			}
 
+			-- Snap south apron edge (y = -16.0) tightly to adjacent city street
 			result.snapPoint = {
-				transf = transf.rotZTransl(0, vec3.new(0, -60, 0)),
+				transf = transf.rotZTransl(0, vec3.new(0, -17.5, 0)),
 				snapToBaseEdgeTypes = { "STREET" },
 			}
 
@@ -304,9 +288,6 @@ function data()
 			result.cost = CFG.baseCost + extraCount * CFG.perExtraPadCost
 			result.maintenanceCost = CFG.baseMaintenanceCost + extraCount * CFG.perExtraPadMaintenanceCost
 
-			-- Note: TF3 construction.script.tl automatically calls modulesutil.addCosts(result, mod)
-			-- for each installed module (adding metadata.price and metadata.maintenanceCost),
-			-- so terminateConstructionHook only accumulates module noise/pollution emissions.
 			result.terminateConstructionHook = function()
 				if not (params and params.modules) then
 					return

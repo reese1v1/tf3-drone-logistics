@@ -1,14 +1,15 @@
 local transf = require "::/scripts/mat4.tl"
 local laneutil = require "::/scripts/construction/laneutil.lua"
 
--- Hub-space anchor nodes matching drone_hub.script.lua:
---   hangar_02 north endpoint (in subconstructions[1])
+-- Hub-space anchor nodes matching custom 38m x 32m drone_hub.script.lua:
+--   hangar door taxi node (in subconstructions[1])
 --   inLane / termLane cargo junction (in subconstructions[2])
-local HANGAR_TAXI_NODE = { -14.0, 21.5, 0.0 }
-local CARGO_ACCESS_NODE = { -47.0, -15.0, 0.0 }
+local HANGAR_TAXI_NODE = { 1.0, 1.0, 0.0 }
+local CARGO_ACCESS_NODE = { 0.0, -15.5, 0.0 }
 
--- Local module footprint (16m x 16m, matches slot spacing = { 8, 8, 8, 8 })
+-- Local module footprint (16m x 16m, D circle center at local y = +0.35)
 local PAD_HALF = 8.0
+local PAD_CENTER_Y = 0.35
 local DEFAULT_TERMINAL_CAPACITY = 40
 
 local function makeScaleTransf(s, tx, ty, tz)
@@ -47,16 +48,8 @@ end
 local function getModuleModels()
 	return {
 		{
-			id = "::/stations/air/helipad/helipad_sm.mdl",
-			transf = makeScaleTransf(0.55, 0.0, 0.0, 0.02),
-		},
-		{
-			id = "::/assets/buildings/ind/boxes/box_metal.mdl",
-			transf = makeScaleTransf(1.0, 4.2, -4.4, 0.0),
-		},
-		{
-			id = "::/assets/buildings/ind/boxes/box_metal.mdl",
-			transf = makeScaleTransf(1.0, 2.8, -4.4, 0.0),
+			id = "models/drone_pad_module.mdl",
+			transf = transf.identity(),
 		},
 	}
 end
@@ -80,26 +73,11 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 		})
 	end
 
-	-- 2. Ground face & terrain alignment (16m x 16m flat concrete pad)
+	-- 2. Terrain alignment (16m x 16m flat concrete pad; model provides its own painted pad surface)
 	local p1 = transformPoint(tf, -PAD_HALF, -PAD_HALF, 0.0)
 	local p2 = transformPoint(tf,  PAD_HALF, -PAD_HALF, 0.0)
 	local p3 = transformPoint(tf,  PAD_HALF,  PAD_HALF, 0.0)
 	local p4 = transformPoint(tf, -PAD_HALF,  PAD_HALF, 0.0)
-
-	if not stationSubconstruction.groundFaces then
-		stationSubconstruction.groundFaces = {}
-	end
-	table.insert(stationSubconstruction.groundFaces, {
-		face = {
-			{ p1[1], p1[2], p1[3], 1.0 },
-			{ p2[1], p2[2], p2[3], 1.0 },
-			{ p3[1], p3[2], p3[3], 1.0 },
-			{ p4[1], p4[2], p4[3], 1.0 },
-		},
-		modes = {
-			{ type = "FILL", key = "::/stations/air/helipad/helipad.gtex" },
-		},
-	})
 
 	if not stationSubconstruction.terrainAlignmentLists then
 		stationSubconstruction.terrainAlignmentLists = {}
@@ -123,8 +101,8 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 	table.insert(stationSubconstruction.laneLists, padPersonLane)
 	local padPersonLaneIdx = #stationSubconstruction.laneLists - 1
 
-	-- 4. Dedicated hub-space HELICOPTER taxi lane linking hangar north apron to pad landing entry
-	local worldLanding = transformPoint(tf, 0.0, -3.0, 0.0)
+	-- 4. Dedicated hub-space HELICOPTER taxi lane linking hangar apron to pad landing entry
+	local worldLanding = transformPoint(tf, 0.0, PAD_CENTER_Y - 3.0, 0.0)
 	local taxiCurve = {
 		{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, worldLanding, worldLanding },
 	}
@@ -132,10 +110,10 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 	taxiLane.transf = transf.identity()
 	table.insert(stationSubconstruction.laneLists, taxiLane)
 
-	-- 5. Single continuous HELICOPTER pad laneList (Stage 1 verified ap_terminal_heli pattern)
+	-- 5. Single continuous HELICOPTER pad laneList centered on custom D circle (local y = +0.35)
 	local padLaneCurve = {
-		{ { 0.0, -3.0, 0.0 }, { 0.0, -3.0, 0.0 }, { 0.0, 0.0, 0.0 }, { 0.0, 0.0, 0.0 } },
-		{ { 0.0,  0.0, 0.0 }, { 0.0,  0.0, 0.0 }, { 0.0, 3.0, 0.0 }, { 0.0, 3.0, 0.0 } },
+		{ { 0.0, PAD_CENTER_Y - 3.0, 0.0 }, { 0.0, PAD_CENTER_Y - 3.0, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 } },
+		{ { 0.0, PAD_CENTER_Y, 0.0 },       { 0.0, PAD_CENTER_Y, 0.0 },       { 0.0, PAD_CENTER_Y + 3.0, 0.0 }, { 0.0, PAD_CENTER_Y + 3.0, 0.0 } },
 	}
 	local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 30, 8, false)
 	padLane.transf = tf

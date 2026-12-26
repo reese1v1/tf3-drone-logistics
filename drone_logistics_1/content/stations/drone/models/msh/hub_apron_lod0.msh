@@ -1,0 +1,88 @@
+function data()
+return {
+	subMeshes = {
+			{
+				indices = {
+					normal = { count = 528, offset = 21208, },
+					position = { count = 528, offset = 20152, },
+					uv0 = { count = 528, offset = 20680, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 432, offset = 22600, },
+					position = { count = 432, offset = 21736, },
+					uv0 = { count = 432, offset = 22168, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 2304, offset = 27640, },
+					position = { count = 2304, offset = 23032, },
+					uv0 = { count = 2304, offset = 25336, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 144, offset = 30232, },
+					position = { count = 144, offset = 29944, },
+					uv0 = { count = 144, offset = 30088, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 144, offset = 30664, },
+					position = { count = 144, offset = 30376, },
+					uv0 = { count = 144, offset = 30520, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 1584, offset = 33976, },
+					position = { count = 1584, offset = 30808, },
+					uv0 = { count = 1584, offset = 32392, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 6048, offset = 47656, },
+					position = { count = 6048, offset = 35560, },
+					uv0 = { count = 6048, offset = 41608, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 6048, offset = 65800, },
+					position = { count = 6048, offset = 53704, },
+					uv0 = { count = 6048, offset = 59752, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 720, offset = 73288, },
+					position = { count = 720, offset = 71848, },
+					uv0 = { count = 720, offset = 72568, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 720, offset = 75448, },
+					position = { count = 720, offset = 74008, },
+					uv0 = { count = 720, offset = 74728, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 576, offset = 77320, },
+					position = { count = 576, offset = 76168, },
+					uv0 = { count = 576, offset = 76744, },
+				},
+			},
+	},
+	vertexAttr = {
+		normal = { count = 312, numComp = 3, offset = 19840, },
+		position = { count = 12072, numComp = 3, offset = 0, },
+		uv0 = { count = 7768, numComp = 2, offset = 12072, },
+	},
+}
+end

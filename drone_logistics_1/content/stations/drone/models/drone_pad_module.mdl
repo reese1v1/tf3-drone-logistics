@@ -1,0 +1,53 @@
+function data()
+return {
+	boundingInfo = {
+		bbMax = { 8.0000, 8.0000, 6.7500, },
+		bbMin = { -8.0000, -8.0000, 0.0000, },
+	},
+	collider = {
+		params = {
+			halfExtents = { 8.0000, 8.0000, 3.3750, },
+		},
+		transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 3.375000, 1, },
+		type = "BOX",
+	},
+	lods = {
+		{
+			node = {
+				name = "RootNode",
+				transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+				children = {
+					{
+						materials = { "mat/mat_concrete_light.mtl", "mat/mat_concrete_curb.mtl", "mat/mat_joint_groove.mtl", "mat/mat_slate_frame.mtl", "mat/mat_amber_paint_flat.mtl", "mat/mat_cyan_emissive.mtl", },
+						mesh = "msh/pad_mod_apron_lod0.msh",
+						name = "pad_mod_apron",
+						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+					},
+					{
+						materials = { "mat/mat_amber_paint_flat.mtl", "mat/mat_asphalt_dark.mtl", "mat/mat_slate_frame.mtl", "mat/mat_asphalt_pad.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_white_mark.mtl", "mat/mat_cyan_paint.mtl", "mat/mat_metal_dark.mtl", },
+						mesh = "msh/pad_mod_circle_lod0.msh",
+						name = "pad_mod_circle",
+						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+					},
+					{
+						materials = { "mat/mat_concrete_curb.mtl", "mat/mat_amber_safety.mtl", "mat/mat_slate_frame.mtl", "mat/mat_metal_dark.mtl", "mat/mat_lamp_white.mtl", "mat/mat_cyan_emissive.mtl", },
+						mesh = "msh/pad_mod_infrastructure_lod0.msh",
+						name = "pad_mod_infrastructure",
+						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+					},
+					{
+						materials = { "mat/mat_concrete_curb.mtl", "mat/mat_slate_frame.mtl", "mat/mat_metal_dark.mtl", "mat/mat_cyan_soft_emissive.mtl", "mat/mat_green_emissive.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_amber_emissive.mtl", "mat/mat_amber_safety.mtl", "mat/mat_metal_silver.mtl", },
+						mesh = "msh/pad_mod_service_pedestal_lod0.msh",
+						name = "pad_mod_service_pedestal",
+						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+					},
+				},
+			},
+			visibleFrom = 0,
+			visibleTo = 3500,
+		},
+	},
+	metadata = { },
+	version = 2,
+}
+end

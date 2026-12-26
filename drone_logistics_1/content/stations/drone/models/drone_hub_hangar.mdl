@@ -1,0 +1,35 @@
+function data()
+return {
+	boundingInfo = {
+		bbMax = { 17.6900, 14.0900, 8.6200, },
+		bbMin = { 1.1200, -2.8300, 0.0700, },
+	},
+	collider = {
+		params = {
+			halfExtents = { 8.2850, 8.4600, 4.2750, },
+		},
+		transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 9.405000, 5.630000, 4.345000, 1, },
+		type = "BOX",
+	},
+	lods = {
+		{
+			node = {
+				name = "RootNode",
+				transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+				children = {
+					{
+						materials = { "mat/mat_concrete_curb.mtl", "mat/mat_slate_panel.mtl", "mat/mat_metal_light.mtl", "mat/mat_slate_frame.mtl", "mat/mat_metal_dark.mtl", "mat/mat_asphalt_dark.mtl", "mat/mat_metal_silver.mtl", "mat/mat_amber_safety.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_glass_window.mtl", "mat/mat_cyan_soft_emissive.mtl", "mat/mat_cyan_paint.mtl", "mat/mat_white_mark.mtl", "mat/mat_glass_canopy.mtl", "mat/mat_solar_panel.mtl", },
+						mesh = "msh/hub_hangar_lod0.msh",
+						name = "hub_hangar",
+						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+					},
+				},
+			},
+			visibleFrom = 0,
+			visibleTo = 3500,
+		},
+	},
+	metadata = { },
+	version = 2,
+}
+end

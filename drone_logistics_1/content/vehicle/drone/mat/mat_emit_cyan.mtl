@@ -1,0 +1,36 @@
+function data()
+return {
+	__version = "",
+	order = 0,
+	params = {
+		emissive_scale = {
+			fragmentProperties = {
+				{
+					emissiveScale = { 5.040, 5.040, 5.040, },
+					fromTime = 0,
+					toTime = 24,
+				},
+			},
+		},
+		light_receiver = {
+			fragmentProperties = {
+				{
+					isLegacyMaterial = false,
+					lightMask = 2,
+				},
+			},
+		},
+		map_emissive = {
+			fragmentSamplers = {
+				emissiveTex = {
+					fileName = "tex/mat_emit_cyan_emi.dds",
+					type = "TWOD",
+					wrapS = "REPEAT",
+					wrapT = "REPEAT",
+				},
+			},
+		},
+	},
+	type = "EMISSIVE",
+}
+end

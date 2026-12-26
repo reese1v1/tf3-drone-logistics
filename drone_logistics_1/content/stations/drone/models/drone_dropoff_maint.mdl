@@ -1,0 +1,35 @@
+function data()
+return {
+	boundingInfo = {
+		bbMax = { 5.3600, 0.9250, 2.6450, },
+		bbMin = { 4.4400, -0.4300, 0.0600, },
+	},
+	collider = {
+		params = {
+			halfExtents = { 0.4600, 0.6775, 1.2925, },
+		},
+		transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 4.900000, 0.247500, 1.352500, 1, },
+		type = "BOX",
+	},
+	lods = {
+		{
+			node = {
+				name = "RootNode",
+				transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+				children = {
+					{
+						materials = { "mat/mat_concrete_curb.mtl", "mat/mat_slate_frame.mtl", "mat/mat_metal_dark.mtl", "mat/mat_cyan_soft_emissive.mtl", "mat/mat_green_emissive.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_amber_emissive.mtl", "mat/mat_amber_safety.mtl", "mat/mat_metal_silver.mtl", "mat/mat_slate_panel.mtl", "mat/mat_tire_rubber.mtl", },
+						mesh = "msh/dropoff_maintenance_kiosk_lod0.msh",
+						name = "dropoff_maintenance_kiosk",
+						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+					},
+				},
+			},
+			visibleFrom = 0,
+			visibleTo = 3500,
+		},
+	},
+	metadata = { },
+	version = 2,
+}
+end

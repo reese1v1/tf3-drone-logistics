@@ -38,14 +38,10 @@ function data()
 			local maintSubconstruction = {
 				laneLists = {},
 				models = {
-					-- Roadside maintenance/parcel buffer boxes (also prevents "Empty subconstruction" rejection)
+					-- Custom Blender maintenance kiosk (also prevents "Empty subconstruction" rejection)
 					{
-						id = "::/assets/buildings/ind/boxes/box_metal.mdl",
-						transf = makeScaleTransf(1.0, 4.2, -4.4, 0.0),
-					},
-					{
-						id = "::/assets/buildings/ind/boxes/box_metal.mdl",
-						transf = makeScaleTransf(1.0, 2.8, -4.4, 0.0),
+						id = "models/drone_dropoff_maint.mdl",
+						transf = transf.identity(),
 					},
 				},
 				groundFaces = {},
@@ -73,25 +69,13 @@ function data()
 				runways = {},
 				laneLists = {},
 				models = {
-					-- Scaled-down vanilla helipad marker as compact urban drone pad placeholder
+					-- Custom Blender 12m x 12m urban drone drop-off pad (concrete apron + D pad + parcel locker + lamps)
 					{
-						id = "::/stations/air/helipad/helipad_sm.mdl",
-						transf = makeScaleTransf(0.55, 0.0, 0.0, 0.02),
+						id = "models/drone_dropoff_pad.mdl",
+						transf = transf.identity(),
 					},
 				},
-				groundFaces = {
-					{
-						face = {
-							{ -6.0, -6.0, 0.0, 1.0 },
-							{ 6.0, -6.0, 0.0, 1.0 },
-							{ 6.0, 6.0, 0.0, 1.0 },
-							{ -6.0, 6.0, 0.0, 1.0 },
-						},
-						modes = {
-							{ type = "FILL", key = "::/stations/air/helipad/helipad.gtex" },
-						},
-					},
-				},
+				groundFaces = {},
 				terrainAlignmentLists = {
 					{
 						type = "EQUAL",
@@ -125,17 +109,18 @@ function data()
 			table.insert(stationSubconstruction.laneLists, inLane)
 
 			-- Dedicated non-linkable terminal waiting lane joined to inLane at (0, -6, 0)
+			-- Keep >= 1.6m clear of padLane start (0, -1.95, 0) so PERSON/CARGO and HELICOPTER nodes never merge
 			local termCurve = {
-				{ { 0.0, -2.0, 0.0 }, { 0.0, -2.0, 0.0 }, { 0.0, -6.0, 0.0 }, { 0.0, -6.0, 0.0 } },
+				{ { 0.0, -3.6, 0.0 }, { 0.0, -3.6, 0.0 }, { 0.0, -6.0, 0.0 }, { 0.0, -6.0, 0.0 } },
 			}
 			local termLane = laneutil.createLane(termCurve, { "PERSON", "CARGO" }, 10, 8, false)
 			table.insert(stationSubconstruction.laneLists, termLane)
 			local termLaneIdx = #stationSubconstruction.laneLists - 1
 
-			-- Single continuous HELICOPTER laneList matching vanilla ap_terminal_heli.module.lua
+			-- Single continuous HELICOPTER laneList centered on custom D landing circle (y = +1.05)
 			local padLaneCurve = {
-				{ { 0.0, -3.0, 0.0 }, { 0.0, -3.0, 0.0 }, { 0.0, 0.0, 0.0 }, { 0.0, 0.0, 0.0 } },
-				{ { 0.0,  0.0, 0.0 }, { 0.0,  0.0, 0.0 }, { 0.0, 3.0, 0.0 }, { 0.0, 3.0, 0.0 } },
+				{ { 0.0, -1.95, 0.0 }, { 0.0, -1.95, 0.0 }, { 0.0, 1.05, 0.0 }, { 0.0, 1.05, 0.0 } },
+				{ { 0.0,  1.05, 0.0 }, { 0.0,  1.05, 0.0 }, { 0.0, 4.05, 0.0 }, { 0.0, 4.05, 0.0 } },
 			}
 			local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 30, 8, false)
 			padLane.transf = transf.identity()
