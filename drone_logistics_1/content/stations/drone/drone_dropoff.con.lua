@@ -17,13 +17,13 @@ function data()
 		description = {
 			name = _("DRONE_DROPOFF_NAME"),
 			description = _("DRONE_DROPOFF_DESCRIPTION"),
-			icon = "::/stations/air/helipad/helipad.tga",
-			previewIcon = "::/stations/air/helipad_preview.tga",
+			icon = "drone_dropoff.tga",
+			previewIcon = "drone_dropoff_preview.tga",
 			attributes = {
 				noise = { 3, -1 },
 				pollution = { 0, -1 },
-				maintenanceCost = { 4000, -1 },
-				cost = { 45000, -1 },
+				maintenanceCost = { 3000, -1 },
+				cost = { 35000, -1 },
 			},
 			cargoTypeSet = {
 				cargoClassesIncluded = { "GOODS" },

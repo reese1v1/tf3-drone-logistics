@@ -749,7 +749,7 @@ return {
 				yearTo = 0,
 			},
 			cost = { 
-				price = -1,
+				price = 180000,
 			},
 			description = { 
 				description = _("DRONE_VEHICLE_DESCRIPTION"),
@@ -881,7 +881,7 @@ return {
 			},
 			maintenance = { 
 				lifespan = 25000,
-				runningCosts = -1,
+				runningCosts = 15000,
 			},
 			seatProvider = {
 				crewModels = { },

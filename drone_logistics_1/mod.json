@@ -3,16 +3,52 @@
     "incompatibilities": null,
     "modId": "drone_logistics_1",
     "options": null,
-    "params": null,
+    "params": [
+        {
+            "key": "cargoMode",
+            "name": "MOD_PARAM_CARGO_MODE_NAME",
+            "tooltip": "MOD_PARAM_CARGO_MODE_TOOLTIP",
+            "uiType": "Button",
+            "values": [
+                "MOD_PARAM_CARGO_MODE_GOODS",
+                "MOD_PARAM_CARGO_MODE_UNIVERSAL"
+            ],
+            "defaultIndex": 0
+        },
+        {
+            "key": "capacityMult",
+            "name": "MOD_PARAM_CAP_MULT_NAME",
+            "tooltip": "MOD_PARAM_CAP_MULT_TOOLTIP",
+            "uiType": "Button",
+            "values": [
+                "MOD_PARAM_CAP_MULT_1X",
+                "MOD_PARAM_CAP_MULT_2X",
+                "MOD_PARAM_CAP_MULT_4X"
+            ],
+            "defaultIndex": 0
+        },
+        {
+            "key": "yearFrom",
+            "name": "MOD_PARAM_YEAR_FROM_NAME",
+            "tooltip": "MOD_PARAM_YEAR_FROM_TOOLTIP",
+            "uiType": "ComboBox",
+            "values": [
+                "MOD_PARAM_YEAR_FROM_1950",
+                "MOD_PARAM_YEAR_FROM_2000",
+                "MOD_PARAM_YEAR_FROM_1850"
+            ],
+            "defaultIndex": 0
+        }
+    ],
     "postRunScript": {
         "fileName": ""
     },
     "preRunScript": {
         "fileName": ""
     },
-    "revision": 1,
+    "revision": 2,
     "runScript": {
-        "fileName": ""
+        "fileName": "drone_logistics_1::/mod.script@runFn"
     },
     "severityAdd": "None",
     "severityRemove": "None"

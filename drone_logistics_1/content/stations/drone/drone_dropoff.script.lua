@@ -9,8 +9,8 @@ local CFG = {
 	-- Enforce one-way unload-only urban drop-off point
 	cargoLoad = false,
 	cargoUnload = true,
-	cost = 45000,
-	maintenanceCost = 4000,
+	cost = 35000,
+	maintenanceCost = 3000,
 	noiseBase = 3,
 	noiseCrowded = 6,
 }

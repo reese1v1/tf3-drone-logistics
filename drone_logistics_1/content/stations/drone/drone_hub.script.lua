@@ -12,10 +12,10 @@ local CFG = {
 	stationCatchmentRadius = 200,
 	stationPoolCapacity = 120,
 	terminalCapacity = 40,
-	baseCost = 220000,
-	perExtraPadCost = 60000,
-	baseMaintenanceCost = 20000,
-	perExtraPadMaintenanceCost = 8000,
+	baseCost = 180000,
+	perExtraPadCost = 45000,
+	baseMaintenanceCost = 16000,
+	perExtraPadMaintenanceCost = 6000,
 	noiseBase = 12,
 	noiseCrowded = 24,
 }
@@ -107,12 +107,12 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		edges = { { l1Idx, 0 }, { l2Idx, 0 } },
 	})
 
-	if not isPrimary then
-		table.insert(stationSubconstruction.models, {
-			id = "::/stations/air/helipad/helipad_sm.mdl",
-			transf = makeScaleTransf(0.55, x - 1.0, y, z + 0.02),
-		})
-	end
+	-- Always place a scaled pad marker directly beneath each terminal center
+	-- (so primary pad terminal icon "1" aligns visually with its landing ring)
+	table.insert(stationSubconstruction.models, {
+		id = "::/stations/air/helipad/helipad_sm.mdl",
+		transf = makeScaleTransf(0.55, x - 1.0, y, z + 0.02),
+	})
 end
 
 function data()

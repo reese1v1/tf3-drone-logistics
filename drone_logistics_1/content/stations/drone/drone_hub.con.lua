@@ -17,13 +17,13 @@ function data()
 		description = {
 			name = _("DRONE_HUB_NAME"),
 			description = _("DRONE_HUB_DESCRIPTION"),
-			icon = "::/stations/air/heliport/heliport.tga",
-			previewIcon = "::/stations/air/heliport/heliport_preview.tga",
+			icon = "drone_hub.tga",
+			previewIcon = "drone_hub_preview.tga",
 			attributes = {
 				noise = { 12, -1 },
 				pollution = { 0, -1 },
-				maintenanceCost = { 20000, -1 },
-				cost = { 220000, -1 },
+				maintenanceCost = { 16000, -1 },
+				cost = { 180000, -1 },
 			},
 			cargoTypeSet = {
 				cargoClassesIncluded = { "GOODS" },
