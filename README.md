@@ -2,37 +2,53 @@
 
 A short-range, high-frequency electric cargo drone last-mile delivery Mod for **Transport Fever 3** (`Build 40464`, Steam AppID `3493540`).
 
-## Current Status: Stage 2.5 / Stage 3 Assets Ready (Awaiting In-Game Check & ModelEditor Import)
-- **Drone Logistics Hub** (`drone_hub.con.lua` / `drone_hub.script.lua`): Dual `subconstructions` combining a drone depot (`filterTags = { "drone" }`) and cargo landing pads (`1 / 2 / 4` initial pad options, isolated lanes per pad, aligned pad markers).
-  - **Modular Expansion Pads** (`drone_pad.module.lua` / `drone_pad_modules.script.lua`): 6 non-overlapping expansion slots (`1000..1005`, `16m × 16m`, category `modules_landing`), each adding a dedicated `PERSON/CARGO` transfer lane, `HELICOPTER` taxiway, continuous single-`laneList` landing/takeoff runway, and pad/cargo placeholder models (`45,000` cost, `6,000`/yr maintenance).
-- **Urban Drone Drop-off Point** (`drone_dropoff.con.lua` / `drone_dropoff.script.lua`): Compact `12m × 12m` roadside vertical landing pad (`snapPoint = STREET`), single continuous landing/takeoff `laneList`, verified unload-only (`cargoLoad = false, cargoUnload = true`).
+## Current Status: Stage 3 Verified In-Game / Stage 4 Release-Ready
+All four custom **Blender 5.3.1** 3D assets have been converted directly to native TF3 format (`.mdl` / `.msh` / `.msh.blob` / `.mtl` / `DXT1`/`DXT5` `.dds` / `.ani`) and **verified in-game with zero errors** (`stdout.txt`: `No resources are missing!`, 22+ min clean session).
+
+### Included Components
+- **Drone Logistics Hub** (`drone_hub.con.lua` / `drone_hub.script.lua`): Compact custom `38m × 32m` industrial hub (`models/drone_hub_hangar.mdl` + `models/drone_hub_station.mdl`), dual `subconstructions` combining an isolated drone depot (`filterTags = { "drone" }`) and cargo landing pads (`1 / 2 / 4` initial pad options, vanilla `heliport` 2-`laneList` topology).
+  - **Modular Expansion Pads** (`drone_pad.module.lua` / `drone_pad_modules.script.lua`): 6 non-overlapping `16m × 16m` expansion slots (`1000..1005`, category `modules_landing`), each placing `models/drone_pad_module.mdl` with dedicated `PERSON/CARGO` transfer lane, `HELICOPTER` taxiway, and 2-`laneList` runway (`45,000` cost, `6,000`/yr maintenance).
+- **Urban Drone Drop-off Point** (`drone_dropoff.con.lua` / `drone_dropoff.script.lua`): Compact `12m × 12m` roadside vertical landing pad (`models/drone_dropoff_pad.mdl` + `models/drone_dropoff_maint.mdl`, `snapPoint = STREET`, `padLane` centered at `y = +1.05`), verified unload-only (`cargoLoad = false, cargoUnload = true`).
   - **Drone Maintenance Pool**: Dual `subconstructions` adding a maintenance-only depot (`transportModes = { "HELICOPTER" }`, `filterTags = { "drone" }`, `maintenancePool = 2`, `catchmentArea.radius = 500m`, no `capacity`/`inNodes`/`outNodes` so drone purchasing stays disabled; `4,000`/yr maintenance).
-- **Delivery Drone Mk.I** (`delivery_drone.mdl`): `0.38x` scaled placeholder electric cargo drone referencing vanilla `kaman_k_max` meshes/animations with zero binary duplication, `filterTags = { "drone" }`, fixed low purchase/maintenance costs (`180,000` / `15,000`), low noise (`8`), zero pollution (`0`).
-- **Mod Startup Parameters** (`mod.json` + `content/mod.script.lua`):
+- **Delivery Drone Mk.I** (`delivery_drone.mdl`): Custom `8,392 tris` hexacopter (`1.25×` visual scale, `19` materials, procedural carbon weave & `TF3 CARGO 01` label textures), 6 independently spinning rotors (`rotor_spin_cw.ani` / `rotor_spin_ccw.ani`, static `rotor_idle.ani` when parked), 4 nav/beacon/strobe lights, hidden skid wheel micro-meshes (`w1`/`w2_rgt`/`w2_lft`), `filterTags = { "drone" }`, purchase `180,000`, maintenance `15,000`, noise `8`, pollution `0`.
+- **Mod Startup Parameters** (`mod.json` + `content/mod.script.lua`, `revision: 2`):
   - **Cargo Filter Mode**: `GOODS` only (16 urban/light cargos, default) / `UNIVERSAL` (all 36 cargos)
   - **Capacity Multiplier**: `1x` (`3` units) / `2x` (`6` units) / `4x` (`12` units)
   - **Availability Year**: `1950` (default) / `2000` / `1850`
-- **Custom Icons & Localization**: Procedural cyan/slate `.tga` icons & previews, upgraded cover `_metadata/0.png`, root-level `strings.json` (`en` + `zh_CN`, 31 aligned keys).
-- **Blender 5.3.1 Procedural 3D Pipeline** (`blender/`):
-  - `blender/build_drone.py`: **Delivery Drone Mk.I** hexacopter (`3.502 × 4.069 × 1.096 m`, `8,356 tris`, `Z=0` skids, conformal trim strips, detached `rotor_1..6` with axle-centered origins, detachable `cargo_box_01`, 4 nav/strobe light nodes, procedural carbon weave & cargo label textures).
-  - `blender/build_stations.py`: **Hub** (`38 × 32 × 11.84 m`, `15,280 tris`), **Drop-off** (`12 × 12 × 4.73 m`, `6,372 tris`), and **Pad Module** (`16 × 16 × 6.75 m`, `5,096 tris`), all grounded at `Z=0` with `-Y` street side and unified slate/concrete/cyan/amber styling.
-  - `blender/exports/`: `.blend`, `.fbx`, `.glb`, textures, and rendered preview PNGs for review.
-  - `blender/README_IMPORT_GUIDE.md`: Verified `ModelEditor.exe` / `FbxImportPlugin.dll` conversion guide (`*_lod0.fbx` naming, `PHYSICAL` materials, `map_metal_gloss_ao` channel mapping, and script coordinate alignment).
+- **Custom Icons & Localization**: Procedural cyan/slate `.tga` icons & previews, cover `_metadata/0.png`, root-level `strings.json` (`en` + `zh_CN`, 31 aligned keys).
+
+## Asset Pipeline (`blender/`)
+```powershell
+# 1. Regenerate procedural .blend / .fbx / .glb / preview PNGs
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python "blender/build_drone.py"
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python "blender/build_stations.py"
+
+# 2. Export native TF3 assets (.mdl / .msh / .msh.blob / .mtl / .dds / .ani) into drone_logistics_1/content/
+& "C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" --background --python "blender/export_to_tf3.py"
+# (Or pass --drone-only to re-export only the delivery drone.)
+```
 
 ## Key TF3 Engine Findings
 - Mod manifest uses `mod.json` + `_content.json` + `_metadata/modinfo.json` + root `strings.json` + `content/` (not TF2's `mod.lua` / `res/` / `strings.lua`).
 - Construction `.con.lua` `params.defaultIndex` and `mod.json` `allModParams` runtime values are **1-based** (`mod.json` `defaultIndex` itself is **0-based**); cross-archive `require` requires the `::/` prefix.
-- Keep vanilla helicopter physics envelope (`timeToFullThrust = 3`, `weightEmpty = 2300`, `maxThrust = 80000`, unscaled `boundingInfo`/`collider`/`wheels`) to avoid `LANDING` runway deadlock (`state=1, loadState=0, resLD=true, pathIdx=2`).
+- Every entry in `result.subconstructions` must contain non-empty geometry (`models`), otherwise TF3 rejects placement with `"Empty subconstruction"`.
+- Cross-mode `PERSON/CARGO` and `HELICOPTER` lane endpoints must stay well separated (otherwise `TransportNetworkSystem` asserts `person0 == person1`).
+- Custom `.mdl` files must use `version = 2` with `metadata` (`carrier = "AIR"`, `compartments`, `soundConfig`, `transformatorConfig`, `seatProvider` for aircraft; `metadata = {}` for static buildings).
+- Helicopter `.mdl` `lods[1].node.name` must be `"RootNode"`, `config.fakeBogies` count must match `#lods`, and non-empty `config.axles`/`wheels` nodes must carry real `.msh` geometry (`vehicle_util::GetAircraftInfo` asserts `mi.bogies.size() == 2`).
+- Keep vanilla `kaman_k_max` physics envelope (`timeToFullThrust = 3`, `weightEmpty = 2300`, `maxThrust = 80000`, unscaled `boundingInfo`/`collider`/`wheels`) to avoid `LANDING` runway deadlock.
+- Depot taxiways must connect directly to pad `LANDING` node `0` using the vanilla `heliport` 2-`laneList` pattern (`l1` + `l2`) to avoid `AppendUntilEndOfStation` assertion (`0 < 1`).
 - Internal cargo capacity `12` displays as `3` units in TF3 UI (`4:1` ratio).
 
 ## Deployment (Windows)
 ```powershell
 .\deploy.ps1
 ```
-Automatically locates Steam userdata `3493540\local\staging_area\drone_logistics_1` via the Windows registry, validates all JSON manifests, and mirrors the mod folder.
+Dynamically locates Steam userdata `3493540\local\staging_area\drone_logistics_1` via the Windows registry, validates all JSON manifests, and mirrors `drone_logistics_1/`.
+
+See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) for the Stage 4 QA, packaging, and future roadmap checklist.
 
 ## Roadmap
-- **Stage 1** ✅ Minimal working closed loop (verified in-game, including compact `12m × 12m` unload-only drop-off)
-- **Stage 2** ✅ Mod startup parameters, economic balance, hub pad alignment, custom `.tga` icons, modular hub expansion pads (6 slots), and drop-off maintenance pool (`maintenancePool = 2`)
-- **Stage 3** 🔄 Procedural Blender 5.3.1 (`bpy`) 3D models, `.fbx`/`.glb` exports, preview renders & import guide complete; awaiting TF3 `ModelEditor` FBX import & in-game asset swap
-- **Stage 4** ⏳ Integration test checklist & packaging
+- **Stage 1** ✅ Minimal working closed loop (verified in-game)
+- **Stage 2** ✅ Mod startup params, economic balance, custom `.tga` icons, hub expansion slots (6), drop-off maintenance pool (`maintenancePool = 2`)
+- **Stage 3** ✅ Blender 5.3.1 procedural 3D assets converted natively to TF3 `.mdl`/`.msh`/`.mtl`/`.dds`/`.ani` & verified in-game
+- **Stage 4** ✅ Release & packaging checklist ready ([RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md))
