@@ -1,6 +1,7 @@
 local vec3 = require "::/scripts/vec3.tl"
 local transf = require "::/scripts/mat4.tl"
 local laneutil = require "::/scripts/construction/laneutil.lua"
+local modulesutil = require "::/scripts/construction/modulesutil.lua"
 
 -- Stage 1 MVP placeholder config (mirrors drone_config.lua; loaded directly to avoid mod-id require quirks)
 local CFG = {
@@ -25,6 +26,21 @@ local EXTRA_PAD_POSITIONS = {
 	{ -29.0, 26.0, 0.0 },
 	{ -9.0, 26.0, 0.0 },
 	{ -9.0, 3.975, 0.0 },
+}
+
+-- Expandable drone_landing_module slot layout (16m x 16m each, spacing = { 8, 8, 8, 8 }).
+-- Strictly outside apron [-50, 49] x [-54, 53], heliport.mdl [-1.56, 48.83] x [-15.41, 48.80],
+-- heliport_terminal.mdl [-50.73, 47.30] x [-49.57, 21.58], south street (y ~ -60),
+-- and initial pads 1..4 (y in [-1.93, 30.54], x in [-36.61, -6.12]).
+local MODULE_SLOTS = {
+	-- North expansion row (local -Y faces south toward hub)
+	{ id = 1000, pos = { -36.0, 62.0, 0.0 }, rotZ = 0.0 },
+	{ id = 1001, pos = { -18.0, 62.0, 0.0 }, rotZ = 0.0 },
+	{ id = 1002, pos = {   0.0, 62.0, 0.0 }, rotZ = 0.0 },
+	{ id = 1003, pos = {  18.0, 62.0, 0.0 }, rotZ = 0.0 },
+	-- West expansion row (rotZ = +90 deg so local -Y faces east toward hub)
+	{ id = 1004, pos = { -60.0, 34.0, 0.0 }, rotZ = math.pi * 0.5 },
+	{ id = 1005, pos = { -60.0, 16.0, 0.0 }, rotZ = math.pi * 0.5 },
 }
 
 local function makeScaleTransf(s, tx, ty, tz)
@@ -273,8 +289,36 @@ function data()
 				snapToBaseEdgeTypes = { "STREET" },
 			}
 
+			result.slots = {}
+			for i = 1, #MODULE_SLOTS do
+				local s = MODULE_SLOTS[i]
+				result.slots[#result.slots + 1] = {
+					id = s.id,
+					transf = transf.rotZTransl(s.rotZ, vec3.new(s.pos[1], s.pos[2], s.pos[3])),
+					type = "drone_landing_module",
+					spacing = { 8, 8, 8, 8 },
+					height = 12,
+				}
+			end
+
 			result.cost = CFG.baseCost + extraCount * CFG.perExtraPadCost
 			result.maintenanceCost = CFG.baseMaintenanceCost + extraCount * CFG.perExtraPadMaintenanceCost
+
+			-- Note: TF3 construction.script.tl automatically calls modulesutil.addCosts(result, mod)
+			-- for each installed module (adding metadata.price and metadata.maintenanceCost),
+			-- so terminateConstructionHook only accumulates module noise/pollution emissions.
+			result.terminateConstructionHook = function()
+				if not (params and params.modules) then
+					return
+				end
+				local moduleEmissions = modulesutil.getModulesEmissions(params.modules, result)
+				local baseNoise = CFG.noiseBase + moduleEmissions.noise
+				local basePollution = moduleEmissions.pollution
+				result.subconstructions[2].metadata.emissions[1].noise = baseNoise
+				result.subconstructions[2].metadata.emissions[1].pollution = basePollution
+				result.subconstructions[2].metadata.emissions[2].noise = baseNoise * 2
+				result.subconstructions[2].metadata.emissions[2].pollution = basePollution * 2
+			end
 
 			return result
 		end,

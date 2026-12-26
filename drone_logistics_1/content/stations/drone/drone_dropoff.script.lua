@@ -3,6 +3,9 @@ local transf = require "::/scripts/mat4.tl"
 local laneutil = require "::/scripts/construction/laneutil.lua"
 
 local CFG = {
+	filterTag = "drone",
+	maintCatchmentRadius = 500,
+	maintenancePool = 2,
 	catchmentRadius = 160,
 	poolCapacity = 40,
 	terminalCapacity = 30,
@@ -10,7 +13,7 @@ local CFG = {
 	cargoLoad = false,
 	cargoUnload = true,
 	cost = 35000,
-	maintenanceCost = 3000,
+	maintenanceCost = 4000,
 	noiseBase = 3,
 	noiseCrowded = 6,
 }
@@ -29,9 +32,32 @@ function data()
 		updateFn = function(captureParams, params)
 			local result = {}
 
+			-- Subconstruction 1: Maintenance-only drone service depot
+			-- Follows vanilla road_maint_station / rail_maint_station / water_maint_station:
+			-- omitting capacity/inNodes/outNodes keeps hasDepot=false so vehicle purchase UI stays closed.
+			local maintSubconstruction = {
+				laneLists = {},
+				models = {},
+				groundFaces = {},
+				rules = {},
+				tag = 0,
+				emissionEmitter = {},
+				depot = {
+					transportModes = { "HELICOPTER" },
+					filterTags = { CFG.filterTag },
+					maintenancePool = CFG.maintenancePool,
+					catchmentArea = {
+						radius = CFG.maintCatchmentRadius,
+						position = { 0, 0, 0 },
+					},
+				},
+			}
+
 			local padFaces = {
 				{ { -6.0, -6.0, 0.0 }, { 6.0, -6.0, 0.0 }, { 6.0, 6.0, 0.0 }, { -6.0, 6.0, 0.0 } },
 			}
+
+			-- Subconstruction 2: Unload-only urban cargo drop-off station (12m x 12m)
 
 			local stationSubconstruction = {
 				runways = {},
@@ -153,7 +179,9 @@ function data()
 				},
 			}
 
+			-- Dual subconstructions matching vanilla heliport: { maintSubconstruction, stationSubconstruction }
 			result.subconstructions = {
+				maintSubconstruction,
 				stationSubconstruction,
 			}
 

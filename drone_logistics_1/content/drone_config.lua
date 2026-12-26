@@ -33,13 +33,16 @@ return {
     dropoff = {
         yearFrom = 1950,
         yearTo = 0,
+        -- Maintenance-only depot subconstruction (no capacity/inNodes/outNodes -> no drone purchase UI)
+        maintCatchmentRadius = 500,
+        maintenancePool = 2,
         catchmentRadius = 160,
         poolCapacity = 40,
         terminalCapacity = 30,
         cargoLoad = false,
         cargoUnload = true,
         cost = 35000,
-        maintenanceCost = 3000,
+        maintenanceCost = 4000,
         noiseBase = 3,
         noiseCrowded = 6,
         pollutionBase = 0,

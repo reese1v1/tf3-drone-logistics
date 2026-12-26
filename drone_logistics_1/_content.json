@@ -11,6 +11,8 @@
         "stations/drone/drone_hub.script.lua",
         "stations/drone/drone_hub.tga",
         "stations/drone/drone_hub_preview@2x.tga",
+        "stations/drone/drone_pad.module.lua",
+        "stations/drone/drone_pad_modules.script.lua",
         "vehicle/drone/delivery_drone.mdl",
         "vehicle/drone/icons/delivery_drone_icon20@2x.tga",
         "vehicle/drone/icons/delivery_drone_icon20_cblend@2x.tga",

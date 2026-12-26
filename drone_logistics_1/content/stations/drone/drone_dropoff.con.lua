@@ -22,7 +22,7 @@ function data()
 			attributes = {
 				noise = { 3, -1 },
 				pollution = { 0, -1 },
-				maintenanceCost = { 3000, -1 },
+				maintenanceCost = { 4000, -1 },
 				cost = { 35000, -1 },
 			},
 			cargoTypeSet = {
