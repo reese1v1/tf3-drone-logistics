@@ -1166,7 +1166,9 @@ end
 
 def main():
     import sys
-    export_delivery_drone()
+    if "--stations-only" not in sys.argv:
+        import build_drone_variants
+        build_drone_variants.main()
     if "--drone-only" in sys.argv:
         print("DONE! (--drone-only: skipped station models)")
         return

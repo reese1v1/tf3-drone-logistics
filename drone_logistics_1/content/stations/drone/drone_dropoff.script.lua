@@ -7,8 +7,8 @@ local CFG = {
 	maintCatchmentRadius = 500,
 	maintenancePool = 2,
 	catchmentRadius = 160,
-	poolCapacity = 40,
-	terminalCapacity = 30,
+	poolCapacity = 0, -- cargo-only: keep 0 so TF3 build menu hides "Passenger Capacity"
+	terminalCapacity = 0,
 	-- Enforce one-way unload-only urban drop-off point
 	cargoLoad = false,
 	cargoUnload = true,
@@ -135,7 +135,7 @@ function data()
 				{ { 0.0, -0.8, 0.0 }, { 0.0, -0.8, 0.0 }, { 0.0, 0.7, 0.0 }, { 0.0, 0.7, 0.0 } },
 				{ { 0.0,  0.7, 0.0 }, { 0.0,  0.7, 0.0 }, { 0.0, 2.2, 0.0 }, { 0.0, 2.2, 0.0 } },
 			}
-			local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 30, 8, false)
+			local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 100, 8, false)
 			padLane.transf = transf.identity()
 			table.insert(stationSubconstruction.laneLists, padLane)
 			local padLaneIdx = #stationSubconstruction.laneLists - 1
@@ -162,7 +162,7 @@ function data()
 						cargoTypeSet = {
 							cargoClassesIncluded = { "UNIVERSAL" },
 						},
-						loadSpeedModifier = 1.0,
+						loadSpeedModifier = 1.5,
 						length = 24.0,
 					},
 				},

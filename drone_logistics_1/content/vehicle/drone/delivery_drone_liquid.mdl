@@ -1,0 +1,309 @@
+function data()
+return {
+	boundingInfo = {
+		bbMax = { 22.2899, 11.4715, 6.1, },
+		bbMin = { -12.179, -11.4715, -16.8281, },
+	},
+	collider = {
+		params = {
+			halfExtents = { 7.82716, 7.5997, 2.7442, },
+		},
+		transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -2.20968, -0.0377715, 2.7306, 1, },
+		type = "BOX",
+	},
+	lods = {
+		{
+			node = {
+				name = "RootNode",
+				transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+				children = {
+					{
+						name = "drone_root",
+						-- 0.50x ultra-compact visual scale; tx=-1.60 centers drone on D pad (measured from in-game screenshots)
+						transf = { 0.500000, 0.000000, 0, 0, -0.000000, 0.500000, 0, 0, 0, 0, 0.500000, 0, -1.600000, 0.000000, 0.000000, 1, },
+						children = {
+						{
+							materials = { "mat/mat_rubber.mtl", },
+							mesh = "msh/w1_lod0.msh",
+							name = "w1",
+							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.460000, 0.000000, 0.030000, 1, },
+						},
+						{
+							materials = { "mat/mat_rubber.mtl", },
+							mesh = "msh/w2_rgt_lod0.msh",
+							name = "w2_rgt",
+							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, -0.460000, -0.560000, 0.030000, 1, },
+						},
+						{
+							materials = { "mat/mat_rubber.mtl", },
+							mesh = "msh/w2_lft_lod0.msh",
+							name = "w2_lft",
+							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, -0.460000, 0.560000, 0.030000, 1, },
+						},
+						{
+							animations = {
+								beacon_lights = { params = { id = "::/vehicle/shared/ani/beacon_lights.ani", }, type = "FILE_REF", },
+							},
+							materials = { "mat/mat_emit_red.mtl", },
+							mesh = "msh/beaconlight_lod0.msh",
+							name = "beaconlight",
+							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, -0.660000, 0.000000, 1.072000, 1, },
+						},
+						{
+							materials = { "mat/mat_shell_white.mtl", "mat/mat_accent_cyan.mtl", "mat/mat_chassis_slate.mtl", "mat/mat_carbon.mtl", "mat/mat_aluminum.mtl", "mat/mat_dark_metal.mtl", "mat/mat_copper_coil.mtl", "mat/mat_rubber.mtl", "mat/mat_safety_amber.mtl", "mat/mat_glass_lens.mtl", "mat/mat_emit_cyan.mtl", },
+							mesh = "msh/body_lod0.msh",
+							name = "body",
+							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+						},
+						{
+							materials = { "mat/mat_emit_red.mtl", },
+							mesh = "msh/positionlight_l_lod0.msh",
+							name = "positionlight_l",
+							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 2.016000, 0.915000, 1, },
+						},
+						{
+							materials = { "mat/mat_emit_green.mtl", },
+							mesh = "msh/positionlight_r_lod0.msh",
+							name = "positionlight_r",
+							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, -2.016000, 0.915000, 1, },
+						},
+						{
+							name = "rotor_1_mount",
+							transf = { 0.951057, 0.309017, 0, 0, -0.309017, 0.951057, 0, 0, 0, 0, 1.000000, 0, 1.177233, 0.794054, 0.935000, 1, },
+							children = {
+								{
+									animations = {
+										props_off = { params = { id = "ani/rotor_idle.ani", }, type = "FILE_REF", },
+										props_on = { params = { id = "ani/rotor_spin_cw.ani", }, type = "FILE_REF", },
+									},
+									materials = { "mat/mat_blade_carbon.mtl", "mat/mat_aluminum.mtl", "mat/mat_dark_metal.mtl", "mat/mat_safety_amber.mtl", },
+									mesh = "msh/rotor_1_lod0.msh",
+									name = "rotor_1",
+									transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+								},
+							},
+						},
+						{
+							name = "rotor_2_mount",
+							transf = { 0.913545, -0.406737, 0, 0, 0.406737, 0.913545, 0, 0, 0, 0, 1.000000, 0, 0.000000, 1.420000, 0.935000, 1, },
+							children = {
+								{
+									animations = {
+										props_off = { params = { id = "ani/rotor_idle.ani", }, type = "FILE_REF", },
+										props_on = { params = { id = "ani/rotor_spin_ccw.ani", }, type = "FILE_REF", },
+									},
+									materials = { "mat/mat_blade_carbon.mtl", "mat/mat_aluminum.mtl", "mat/mat_dark_metal.mtl", "mat/mat_safety_amber.mtl", },
+									mesh = "msh/rotor_2_lod0.msh",
+									name = "rotor_2",
+									transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+								},
+							},
+						},
+						{
+							name = "rotor_3_mount",
+							transf = { 0.743145, 0.669131, 0, 0, -0.669131, 0.743145, 0, 0, 0, 0, 1.000000, 0, -1.177233, 0.794054, 0.935000, 1, },
+							children = {
+								{
+									animations = {
+										props_off = { params = { id = "ani/rotor_idle.ani", }, type = "FILE_REF", },
+										props_on = { params = { id = "ani/rotor_spin_cw.ani", }, type = "FILE_REF", },
+									},
+									materials = { "mat/mat_blade_carbon.mtl", "mat/mat_aluminum.mtl", "mat/mat_dark_metal.mtl", "mat/mat_safety_amber.mtl", },
+									mesh = "msh/rotor_3_lod0.msh",
+									name = "rotor_3",
+									transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+								},
+							},
+						},
+						{
+							name = "rotor_4_mount",
+							transf = { 0.819152, -0.573576, 0, 0, 0.573576, 0.819152, 0, 0, 0, 0, 1.000000, 0, -1.177233, -0.794054, 0.935000, 1, },
+							children = {
+								{
+									animations = {
+										props_off = { params = { id = "ani/rotor_idle.ani", }, type = "FILE_REF", },
+										props_on = { params = { id = "ani/rotor_spin_ccw.ani", }, type = "FILE_REF", },
+									},
+									materials = { "mat/mat_blade_carbon.mtl", "mat/mat_aluminum.mtl", "mat/mat_dark_metal.mtl", "mat/mat_safety_amber.mtl", },
+									mesh = "msh/rotor_4_lod0.msh",
+									name = "rotor_4",
+									transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+								},
+							},
+						},
+						{
+							name = "rotor_5_mount",
+							transf = { 0.882948, 0.469472, 0, 0, -0.469472, 0.882948, 0, 0, 0, 0, 1.000000, 0, -0.000000, -1.420000, 0.935000, 1, },
+							children = {
+								{
+									animations = {
+										props_off = { params = { id = "ani/rotor_idle.ani", }, type = "FILE_REF", },
+										props_on = { params = { id = "ani/rotor_spin_cw.ani", }, type = "FILE_REF", },
+									},
+									materials = { "mat/mat_blade_carbon.mtl", "mat/mat_aluminum.mtl", "mat/mat_dark_metal.mtl", "mat/mat_safety_amber.mtl", },
+									mesh = "msh/rotor_5_lod0.msh",
+									name = "rotor_5",
+									transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+								},
+							},
+						},
+						{
+							name = "rotor_6_mount",
+							transf = { 0.965926, -0.258819, 0, 0, 0.258819, 0.965926, 0, 0, 0, 0, 1.000000, 0, 1.177233, -0.794054, 0.935000, 1, },
+							children = {
+								{
+									animations = {
+										props_off = { params = { id = "ani/rotor_idle.ani", }, type = "FILE_REF", },
+										props_on = { params = { id = "ani/rotor_spin_ccw.ani", }, type = "FILE_REF", },
+									},
+									materials = { "mat/mat_blade_carbon.mtl", "mat/mat_aluminum.mtl", "mat/mat_dark_metal.mtl", "mat/mat_safety_amber.mtl", },
+									mesh = "msh/rotor_6_lod0.msh",
+									name = "rotor_6",
+									transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+								},
+							},
+						},
+						{
+							animations = {
+								strobe_lights = { params = { id = "::/vehicle/shared/ani/strobe_lights.ani", }, type = "FILE_REF", },
+							},
+							materials = { "mat/mat_emit_white.mtl", },
+							mesh = "msh/strobelight_lod0.msh",
+							name = "strobelight",
+							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, -1.068000, 0.000000, 0.725000, 1, },
+						},
+						{
+							materials = { "mat/mat_pod_liquid_steel.mtl", "mat/mat_pod_liquid_teal.mtl", "mat/mat_dark_metal.mtl", "mat/mat_pod_liquid_valve.mtl", },
+							mesh = "msh/pod_liquid_lod0.msh",
+							name = "pod_liquid",
+							transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+						},
+						},
+					},
+				},
+			},
+			visibleFrom = 0,
+			visibleTo = 3500,
+		},
+	},
+	metadata = {
+		airVehicle = {
+			axles = {
+				{ position = { -2.18327, 0.625283, }, radius = 0.625283, },
+				{ position = { -2.18327, 0.62661, }, radius = 0.625283, },
+			},
+			config = {
+				axleRadii = { 0.625283, 0.625283, },
+				axles = { "w2_rgt", "w2_lft", },
+				fakeBogies = { { }, },
+				steeringParts = { },
+				wheelRadii = { 0.4, 0.4, },
+				wheels = { "w1", },
+			},
+			hasFlaps = true,
+			isHelicopter = true,
+			maxThrust = 300000,
+			timeToFullThrust = 0.25,
+			topSpeed = 41.6667,
+			weightEmpty = 2300,
+			wheels = {
+				{ position = { 11.259, 0.4, }, radius = 0.4, },
+				{ position = { 11.259, 0.4, }, radius = 0.4, },
+			},
+			wingArea = 3.409,
+		},
+		availability = {
+			yearFrom = 1950,
+			yearTo = 0,
+		},
+		cost = {
+			price = 60000,
+		},
+		description = {
+			description = _("DRONE_VEHICLE_LIQUID_DESCRIPTION"),
+			name = _("DRONE_VEHICLE_LIQUID_NAME"),
+		},
+		emissions = {
+			noise = { score = 6, },
+			pollution = { score = 0, },
+		},
+		extent = {
+			bbMax = { 5.61749, 7.56193, 5.47479, },
+			bbMin = { -10.0368, -7.63748, -0.0136, },
+		},
+		lightSourceList = {
+			lights = {
+				{
+					color = { 0.886275, 0.0139023, 0.0139023, },
+					fadeOutStart = 400,
+					invertMask = true,
+					lightId = "",
+					mask = 32,
+					meshId = "beaconlight",
+					mode = "LIGHT",
+					radius = 2,
+					strength = 3,
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0.05, 1, },
+					type = "POINT",
+					visibleFrom = -1,
+					visibleTo = 600,
+				},
+			},
+		},
+		loadIndicator = {
+			configs = { },
+			slots = { },
+		},
+		maintenance = {
+			lifespan = 18250,
+			runningCosts = 12000,
+		},
+		seatProvider = {
+			crewModels = { },
+			drivingLicense = "HELICOPTER",
+			seats = { },
+		},
+		soundConfig = {
+			soundSet = {
+				name = "::/vehicle/helicopter/shared/sound/helicopter_light.snd",
+			},
+		},
+		transformatorConfig = {
+			skipFromLod = 3,
+			transformator = {
+				name = "::/vehicle/shared/default_air.trf",
+			},
+		},
+		transportVehicle = {
+			carrier = "AIR",
+			comfortFactor = 0,
+			compartments = {
+				{
+					loadConfigs = {
+						{
+							cargoEntry = {
+								capacity = 12,
+								cargoTypeSet = {
+									cargoClassesExcluded = { },
+									cargoClassesIncluded = { "LIQUID", },
+									cargoTypesExcluded = { },
+									cargoTypesIncluded = { },
+								},
+								loadIndicator = "",
+								seats = { },
+							},
+							toHide = { },
+						},
+					},
+				},
+			},
+			engineTransportModes = { "HELICOPTER", },
+			filterTags = { "drone", },
+			groupFileName = "",
+			loadSpeed = 8,
+			transportModes = { "HELICOPTER", },
+		},
+	},
+	version = 2,
+}
+end

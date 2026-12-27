@@ -48,7 +48,9 @@ local function modifyModel(fileName, data)
 	if type(fileName) ~= "string" then
 		return data
 	end
-	if not string.find(fileName, "vehicle/drone/delivery_drone.mdl", 1, true) then
+	local isBase = string.find(fileName, "vehicle/drone/delivery_drone.mdl", 1, true) ~= nil
+	local isVariant = string.match(fileName, "vehicle/drone/delivery_drone_[a-z]+%.mdl$") ~= nil
+	if not isBase and not isVariant then
 		return data
 	end
 	local md = data and data.metadata
@@ -58,16 +60,25 @@ local function modifyModel(fileName, data)
 
 	-- Only tune safe non-physics fields (preserve Stage 1 verified airVehicle/boundingInfo/collider/wheels!)
 	local tv = md.transportVehicle
-	if tv and tv.compartments then
-		for _, comp in ipairs(tv.compartments) do
-			for _, lc in ipairs(comp.loadConfigs or {}) do
-				local ce = lc.cargoEntry
-				if ce then
-					if type(ce.capacity) == "number" then
-						ce.capacity = ce.capacity * state.capacityMult
-					end
-					if ce.cargoTypeSet then
-						ce.cargoTypeSet.cargoClassesIncluded = state.cargoClasses
+	if tv then
+		if isBase then
+			print(string.format("[%s] base drone model path: %s", MOD_ID, fileName))
+		elseif isVariant then
+			-- Match TF3 native variant grouping key to the exact virtual path of delivery_drone.mdl
+			local parentPath = string.gsub(fileName, "delivery_drone_[a-z]+%.mdl$", "delivery_drone.mdl")
+			tv.groupFileName = parentPath
+			print(string.format("[%s] variant drone %s -> group=%s", MOD_ID, fileName, parentPath))
+		end
+
+		if tv.compartments then
+			for _, comp in ipairs(tv.compartments) do
+				for _, lc in ipairs(comp.loadConfigs or {}) do
+					local ce = lc.cargoEntry
+					if ce then
+						if type(ce.capacity) == "number" then
+							ce.capacity = ce.capacity * state.capacityMult
+						end
+						-- Keep each variant's dedicated cargo class (UNIVERSAL / GOODS / BULK / LIQUID / FLATBED)
 					end
 				end
 			end
@@ -99,7 +110,7 @@ local function modifyConstruction(fileName, data)
 	end
 
 	if data.description and data.description.cargoTypeSet then
-		data.description.cargoTypeSet.cargoClassesIncluded = state.cargoClasses
+		data.description.cargoTypeSet.cargoClassesIncluded = { "UNIVERSAL" }
 	end
 	if data.availability then
 		data.availability.yearFrom = state.yearFrom

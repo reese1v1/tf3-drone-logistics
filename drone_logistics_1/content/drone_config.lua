@@ -16,9 +16,10 @@ return {
         maintenancePool = 6,
         depotCatchmentRadius = 800,
         stationCatchmentRadius = 200,
-        stationPoolCapacity = 120,
-        terminalCapacity = 40,
+        stationPoolCapacity = 0, -- TF3 pool.capacity / terminal.capacity represent passenger waiting capacity only
+        terminalCapacity = 0,
         terminalLength = 24,
+        stationLoadSpeedModifier = 1.5,
         padCounts = { 1, 2, 4 },
         baseCost = 180000,
         perExtraPadCost = 45000,
@@ -37,8 +38,9 @@ return {
         maintCatchmentRadius = 500,
         maintenancePool = 2,
         catchmentRadius = 160,
-        poolCapacity = 40,
-        terminalCapacity = 30,
+        poolCapacity = 0, -- TF3 pool.capacity / terminal.capacity represent passenger waiting capacity only
+        terminalCapacity = 0,
+        stationLoadSpeedModifier = 1.5,
         cargoLoad = false,
         cargoUnload = true,
         cost = 35000,
@@ -50,22 +52,23 @@ return {
     },
 
     drone = {
-        scale = 0.38,
+        scale = 0.50,
         capacity = 12, -- displayed as 3 cargo units in TF3 UI (internal 4:1 ratio)
-        price = 180000,
-        runningCosts = 15000,
-        -- Physics invariant verified in Stage 1:
-        -- keep vanilla helicopter envelope (timeToFullThrust = 3, thrust/weight ~11..35, unscaled boundingInfo/collider/wheels)
-        -- to prevent LANDING deadlock (state=EN_ROUTE, resLD=true, pathIdx=2).
-        loadSpeed = 4,
-        topSpeed = 52.7778,
-        maxThrust = 80000,
-        timeToFullThrust = 3,
+        price = 60000,
+        runningCosts = 12000,
+        -- Specialized pods load 2x faster than Universal (matches vanilla faw_jiefang_j6p 10 vs 5)
+        loadSpeedUniversal = 4,
+        loadSpeedSpecialized = 8,
+        topSpeed = 41.6667, -- 150 km/h
+        -- Physics tuned from kaman_k_max envelope (keep weightEmpty=2300 & unscaled bounds/wheels!)
+        maxThrust = 300000,
+        timeToFullThrust = 0.25,
         weightEmpty = 2300,
-        lifespan = 25000,
-        noiseScore = 8,
+        lifespan = 18250, -- ~50 years
+        noiseScore = 6,
         pollutionScore = 0,
         yearFrom = 1950,
         yearTo = 0,
+        variants = { "universal", "goods", "bulk", "liquid", "flatbed" },
     },
 }

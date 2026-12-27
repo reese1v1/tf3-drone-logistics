@@ -11,7 +11,7 @@ local CARGO_ACCESS_NODE = { 0.0, -15.5, 0.0 }
 local PAD_HALF = 4.0
 local PAD_CENTER_Y = 0.175
 local PAD_LANE_HALF = 1.5
-local DEFAULT_TERMINAL_CAPACITY = 40
+local DEFAULT_TERMINAL_CAPACITY = 0
 
 local function makeScaleTransf(s, tx, ty, tz)
 	return {
@@ -134,7 +134,7 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 			{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, worldLanding, worldLanding },
 		}
 	end
-	local taxiLane = laneutil.createLane(taxiCurve, { "HELICOPTER" }, 10, 8, false)
+	local taxiLane = laneutil.createLane(taxiCurve, { "HELICOPTER" }, 60, 8, false)
 	taxiLane.transf = transf.identity()
 	table.insert(stationSubconstruction.laneLists, taxiLane)
 
@@ -145,12 +145,12 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 	local l2Curve = {
 		{ { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y + PAD_LANE_HALF, 0.0 }, { 0.0, PAD_CENTER_Y + PAD_LANE_HALF, 0.0 } },
 	}
-	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 30, 8, false)
+	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 100, 8, false)
 	l1.transf = tf
 	table.insert(stationSubconstruction.laneLists, l1)
 	local l1Idx = #stationSubconstruction.laneLists - 1
 
-	local l2 = laneutil.createLane(l2Curve, { "HELICOPTER" }, 30, 8, false)
+	local l2 = laneutil.createLane(l2Curve, { "HELICOPTER" }, 100, 8, false)
 	l2.transf = tf
 	table.insert(stationSubconstruction.laneLists, l2)
 	local l2Idx = #stationSubconstruction.laneLists - 1
@@ -174,7 +174,7 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 				cargoTypeSet = {
 					cargoClassesIncluded = { "UNIVERSAL" },
 				},
-				loadSpeedModifier = 1.0,
+				loadSpeedModifier = 1.5,
 				length = 24.0,
 			},
 		},

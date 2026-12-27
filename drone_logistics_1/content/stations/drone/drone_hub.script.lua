@@ -10,8 +10,8 @@ local CFG = {
 	maintenancePool = 6,
 	depotCatchmentRadius = 800,
 	stationCatchmentRadius = 200,
-	stationPoolCapacity = 120,
-	terminalCapacity = 40,
+	stationPoolCapacity = 0, -- cargo-only: keep 0 so TF3 build menu hides "Passenger Capacity"
+	terminalCapacity = 0,
 	baseCost = 180000,
 	perExtraPadCost = 45000,
 	baseMaintenanceCost = 16000,
@@ -107,7 +107,7 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		local taxiCurve = {
 			{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, { x, cy - PAD_LANE_HALF, z }, { x, cy - PAD_LANE_HALF, z } },
 		}
-		local taxiLane = laneutil.createLane(taxiCurve, { "HELICOPTER" }, 10, 8, false)
+		local taxiLane = laneutil.createLane(taxiCurve, { "HELICOPTER" }, 60, 8, false)
 		taxiLane.transf = transf.identity()
 		table.insert(stationSubconstruction.laneLists, taxiLane)
 	end
@@ -121,12 +121,12 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 	local l2Curve = {
 		{ { x, cy, z }, { x, cy, z }, { x, cy + PAD_LANE_HALF, z }, { x, cy + PAD_LANE_HALF, z } },
 	}
-	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 30, 8, false)
+	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 100, 8, false)
 	l1.transf = transf.identity()
 	table.insert(stationSubconstruction.laneLists, l1)
 	local l1Idx = #stationSubconstruction.laneLists - 1
 
-	local l2 = laneutil.createLane(l2Curve, { "HELICOPTER" }, 30, 8, false)
+	local l2 = laneutil.createLane(l2Curve, { "HELICOPTER" }, 100, 8, false)
 	l2.transf = transf.identity()
 	table.insert(stationSubconstruction.laneLists, l2)
 	local l2Idx = #stationSubconstruction.laneLists - 1
@@ -156,7 +156,7 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 				cargoTypeSet = {
 					cargoClassesIncluded = { "UNIVERSAL" },
 				},
-				loadSpeedModifier = 1.0,
+				loadSpeedModifier = 1.5,
 				length = 24.0,
 			},
 		},
@@ -213,11 +213,11 @@ function data()
 				{ { 1.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 }, { -9.0, -0.5, 0.0 }, { -9.0, -0.5, 0.0 } },
 			}
 
-			local hLane1 = laneutil.createLane(hangarCurve1, transportModes, 30, 8, false)
+			local hLane1 = laneutil.createLane(hangarCurve1, transportModes, 80, 8, false)
 			hLane1.transf = transf.identity()
 			table.insert(hangarSubconstruction.laneLists, hLane1)
 
-			local hLane2 = laneutil.createLane(hangarCurve2, transportModes, 30, 8, false)
+			local hLane2 = laneutil.createLane(hangarCurve2, transportModes, 80, 8, false)
 			hLane2.transf = transf.identity()
 			table.insert(hangarSubconstruction.laneLists, hLane2)
 

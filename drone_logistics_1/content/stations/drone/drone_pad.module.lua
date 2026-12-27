@@ -28,7 +28,7 @@ function data()
 		updateScript = {
 			fileName = "drone_pad_modules.script@updateFn",
 			params = {
-				terminalCapacity = 40,
+				terminalCapacity = 0,
 			},
 		},
 		builderAudioRes = "::/gui/construction/sound/buildoze_module.builder_audio",
