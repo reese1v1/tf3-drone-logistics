@@ -19,8 +19,8 @@ return {
 				children = {
 					{
 						name = "drone_root",
-						-- Shift back -2.21m to align symmetric drone center with kaman_k_max extent center (-2.20965, 0, 0)
-						transf = { 1.250000, 0.000000, 0, 0, -0.000000, 1.250000, 0, 0, 0, 0, 1.250000, 0, -2.210000, 0.000000, 0.000000, 1, },
+						-- 0.50x ultra-compact visual scale; shifted -2.21m to align symmetric drone with kaman_k_max extent center
+						transf = { 0.500000, 0.000000, 0, 0, -0.000000, 0.500000, 0, 0, 0, 0, 0.500000, 0, -2.210000, 0.000000, 0.000000, 1, },
 						children = {
 						{
 							materials = { "mat/mat_rubber.mtl", },

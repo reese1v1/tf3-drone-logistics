@@ -25,25 +25,40 @@ local CFG = {
 local PRIMARY_PAD_CENTER = { -9.0, 1.0, 0.0 }
 local HANGAR_TAXI_NODE = { 1.0, 1.0, 0.0 }
 local CARGO_ACCESS_NODE = { 0.0, -15.5, 0.0 }
-local PAD_MOD_HALF = 8.0
-local PAD_MOD_CIRCLE_Y = 0.35
+local PAD_MOD_HALF = 4.0
+local PAD_MOD_CIRCLE_Y = 0.175
+local PAD_LANE_HALF = 1.5
 
--- Extra initial pads (placed as 16m x 16m drone_pad_module.mdl adjacent to hub, zero overlap)
+-- Extra initial pads (ultra-compact 8m x 8m drone_pad_module.mdl flush against the west wall x = -19.0, zero gap!)
 local EXTRA_PAD_POSITIONS = {
-	{ -29.0,  0.0, 0.0 }, -- Pad 2: west of hub (x in [-37, -21], y in [-8, 8])
-	{ -10.0, 26.0, 0.0 }, -- Pad 3: north-west of hub (x in [-18, -2], y in [18, 34])
-	{   8.0, 26.0, 0.0 }, -- Pad 4: north-east of hub (x in [0, 16], y in [18, 34])
+	{ -23.0,  4.0, 0.0 }, -- Pad 2: flush west
+	{ -23.0, -4.0, 0.0 }, -- Pad 3: flush west
+	{ -23.0, 12.0, 0.0 }, -- Pad 4: flush west
 }
 
--- 6 expandable drone_landing_module slots (16m x 16m each, strictly outside hub & initial pads 2..4)
+-- Up to 16 flush, zero-gap 8m x 8m expansion slots hugging the 38m x 32m hub apron ([-19, 19] x [-16, 16]).
+-- Slots occupied by initial pads 2..4 are skipped automatically when emitting result.slots.
 local MODULE_SLOTS = {
-	{ id = 1000, pos = { -29.0,  26.0, 0.0 }, rotZ = 0.0 },
-	{ id = 1001, pos = { -29.0,  44.0, 0.0 }, rotZ = 0.0 },
-	{ id = 1002, pos = { -10.0,  44.0, 0.0 }, rotZ = 0.0 },
-	{ id = 1003, pos = {   8.0,  44.0, 0.0 }, rotZ = 0.0 },
-	-- East expansion row (rotZ = -90 deg so local -Y faces west toward hub)
-	{ id = 1004, pos = {  29.0,   8.0, 0.0 }, rotZ = -math.pi * 0.5 },
-	{ id = 1005, pos = {  29.0, -10.0, 0.0 }, rotZ = -math.pi * 0.5 },
+	-- West inner row (x = -23, touching hub x = -19 with 0.0m gap; local -Y faces east into hub)
+	{ id = 1000, pos = { -23.0,   4.0, 0.0 }, rotZ = math.pi * 0.5 },
+	{ id = 1001, pos = { -23.0,  -4.0, 0.0 }, rotZ = math.pi * 0.5 },
+	{ id = 1002, pos = { -23.0,  12.0, 0.0 }, rotZ = math.pi * 0.5 },
+	{ id = 1003, pos = { -23.0, -12.0, 0.0 }, rotZ = math.pi * 0.5 },
+	-- North row (y = +20, touching hub y = +16 with 0.0m gap)
+	{ id = 1004, pos = { -12.0,  20.0, 0.0 }, rotZ = 0.0 },
+	{ id = 1005, pos = {  -4.0,  20.0, 0.0 }, rotZ = 0.0 },
+	{ id = 1006, pos = {   4.0,  20.0, 0.0 }, rotZ = 0.0 },
+	{ id = 1007, pos = {  12.0,  20.0, 0.0 }, rotZ = 0.0 },
+	-- East row (x = +23, touching hub x = +19 with 0.0m gap; local -Y faces west into hub)
+	{ id = 1008, pos = {  23.0,  12.0, 0.0 }, rotZ = -math.pi * 0.5 },
+	{ id = 1009, pos = {  23.0,   4.0, 0.0 }, rotZ = -math.pi * 0.5 },
+	{ id = 1010, pos = {  23.0,  -4.0, 0.0 }, rotZ = -math.pi * 0.5 },
+	{ id = 1011, pos = {  23.0, -12.0, 0.0 }, rotZ = -math.pi * 0.5 },
+	-- West outer row (x = -31, flush against west inner row x = -27 with 0.0m gap)
+	{ id = 1012, pos = { -31.0,  12.0, 0.0 }, rotZ = math.pi * 0.5 },
+	{ id = 1013, pos = { -31.0,   4.0, 0.0 }, rotZ = math.pi * 0.5 },
+	{ id = 1014, pos = { -31.0,  -4.0, 0.0 }, rotZ = math.pi * 0.5 },
+	{ id = 1015, pos = { -31.0, -12.0, 0.0 }, rotZ = math.pi * 0.5 },
 }
 
 local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLaneIdx, isPrimary)
@@ -82,7 +97,7 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		})
 
 		local padPersonCurve = {
-			{ { x, y - 5.0, z }, { x, y - 5.0, z }, CARGO_ACCESS_NODE, CARGO_ACCESS_NODE },
+			{ { x, y - 3.2, z }, { x, y - 3.2, z }, CARGO_ACCESS_NODE, CARGO_ACCESS_NODE },
 		}
 		local padPersonLane = laneutil.createLane(padPersonCurve, { "PERSON", "CARGO" }, 10, 8, false)
 		padPersonLane.transf = transf.identity()
@@ -90,7 +105,7 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		padPersonLaneIdx = #stationSubconstruction.laneLists - 1
 
 		local taxiCurve = {
-			{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, { x, cy - 3.0, z }, { x, cy - 3.0, z } },
+			{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, { x, cy - PAD_LANE_HALF, z }, { x, cy - PAD_LANE_HALF, z } },
 		}
 		local taxiLane = laneutil.createLane(taxiCurve, { "HELICOPTER" }, 10, 8, false)
 		taxiLane.transf = transf.identity()
@@ -98,13 +113,13 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 	end
 
 	-- Two separate HELICOPTER laneLists matching vanilla heliport.script.lua & Stage 1/2 working layout:
-	--   l1: LANDING entry (x, cy - 3.0) -> pad center (x, cy)
-	--   l2: pad center (x, cy) -> TAKEOFF exit (x, cy + 3.0)
+	--   l1: LANDING entry (x, cy - PAD_LANE_HALF) -> pad center (x, cy)
+	--   l2: pad center (x, cy) -> TAKEOFF exit (x, cy + PAD_LANE_HALF)
 	local l1Curve = {
-		{ { x, cy - 3.0, z }, { x, cy - 3.0, z }, { x, cy, z }, { x, cy, z } },
+		{ { x, cy - PAD_LANE_HALF, z }, { x, cy - PAD_LANE_HALF, z }, { x, cy, z }, { x, cy, z } },
 	}
 	local l2Curve = {
-		{ { x, cy, z }, { x, cy, z }, { x, cy + 3.0, z }, { x, cy + 3.0, z } },
+		{ { x, cy, z }, { x, cy, z }, { x, cy + PAD_LANE_HALF, z }, { x, cy + PAD_LANE_HALF, z } },
 	}
 	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 30, 8, false)
 	l1.transf = transf.identity()
@@ -193,9 +208,9 @@ function data()
 			local hangarCurve1 = {
 				{ { 12.0, 1.0, 0.0 }, { 12.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 } },
 			}
-			-- Connect hangar taxiway directly to primary pad LANDING entry node (-9.0, -2.0, 0.0), matching vanilla heliport.script.lua
+			-- Connect hangar taxiway directly to primary pad LANDING entry node (-9.0, -0.5, 0.0), matching vanilla heliport.script.lua
 			local hangarCurve2 = {
-				{ { 1.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 }, { -9.0, -2.0, 0.0 }, { -9.0, -2.0, 0.0 } },
+				{ { 1.0, 1.0, 0.0 }, { 1.0, 1.0, 0.0 }, { -9.0, -0.5, 0.0 }, { -9.0, -0.5, 0.0 } },
 			}
 
 			local hLane1 = laneutil.createLane(hangarCurve1, transportModes, 30, 8, false)
@@ -317,16 +332,24 @@ function data()
 				snapToBaseEdgeTypes = { "STREET" },
 			}
 
+			local occupiedKeys = {}
+			for i = 1, math.min(extraCount, #EXTRA_PAD_POSITIONS) do
+				local pos = EXTRA_PAD_POSITIONS[i]
+				occupiedKeys[pos[1] .. "," .. pos[2]] = true
+			end
+
 			result.slots = {}
 			for i = 1, #MODULE_SLOTS do
 				local s = MODULE_SLOTS[i]
-				result.slots[#result.slots + 1] = {
-					id = s.id,
-					transf = transf.rotZTransl(s.rotZ, vec3.new(s.pos[1], s.pos[2], s.pos[3])),
-					type = "drone_landing_module",
-					spacing = { 8, 8, 8, 8 },
-					height = 12,
-				}
+				if not occupiedKeys[s.pos[1] .. "," .. s.pos[2]] then
+					result.slots[#result.slots + 1] = {
+						id = s.id,
+						transf = transf.rotZTransl(s.rotZ, vec3.new(s.pos[1], s.pos[2], s.pos[3])),
+						type = "drone_landing_module",
+						spacing = { 4, 4, 4, 4 },
+						height = 10,
+					}
+				end
 			end
 
 			result.cost = CFG.baseCost + extraCount * CFG.perExtraPadCost

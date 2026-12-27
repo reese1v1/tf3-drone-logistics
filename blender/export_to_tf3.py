@@ -496,7 +496,7 @@ end
 # Mesh export (.msh + .msh.blob)
 # ---------------------------------------------------------------------------
 
-def export_mesh_object(obj, msh_dir, msh_base_name, mat_dir, mat_rel_prefix="mat/", exported_mats=None):
+def export_mesh_object(obj, msh_dir, msh_base_name, mat_dir, mat_rel_prefix="mat/", exported_mats=None, scale_xyz=None, scale_pivot=(0.0, 0.0, 0.0)):
     """Export a Blender mesh object in LOCAL object space to .msh + .msh.blob.
 
     Returns (msh_rel_path, used_mtl_rel_paths, tri_count).
@@ -508,6 +508,16 @@ def export_mesh_object(obj, msh_dir, msh_base_name, mat_dir, mat_rel_prefix="mat
     depsgraph = bpy.context.evaluated_depsgraph_get()
     eval_obj = obj.evaluated_get(depsgraph)
     mesh = eval_obj.to_mesh()
+
+    # Optional non-uniform vertex scaling (keeps Z grounded and hub buildings untouched)
+    if scale_xyz is not None:
+        sx, sy, sz = scale_xyz
+        px, py, pz = scale_pivot
+        for v in mesh.vertices:
+            v.co.x = px + (v.co.x - px) * sx
+            v.co.y = py + (v.co.y - py) * sy
+            v.co.z = pz + (v.co.z - pz) * sz
+        mesh.update()
 
     # Triangulate via loop_triangles without modifying source object
     mesh.calc_loop_triangles()
@@ -918,8 +928,8 @@ return {{
 \t\t\t\tchildren = {{
 \t\t\t\t\t{{
 \t\t\t\t\t\tname = "drone_root",
-\t\t\t\t\t\t-- Shift back -2.21m to align symmetric drone center with kaman_k_max extent center (-2.20965, 0, 0)
-\t\t\t\t\t\ttransf = {fmt_transf_col_major(-2.21, 0.0, 0.0, 1.25)},
+\t\t\t\t\t\t-- 0.50x ultra-compact visual scale; shifted -2.21m to align symmetric drone with kaman_k_max extent center
+\t\t\t\t\t\ttransf = {fmt_transf_col_major(-2.21, 0.0, 0.0, 0.50)},
 \t\t\t\t\t\tchildren = {{
 {chr(10).join(children_lua)}
 \t\t\t\t\t\t}},
@@ -1074,7 +1084,7 @@ end
 # Export static station sub-models sharing stations/drone/models/{msh,mat}
 # ---------------------------------------------------------------------------
 
-def export_static_mdl(blend_file, mdl_name, include_names, models_root, exported_mats):
+def export_static_mdl(blend_file, mdl_name, include_names, models_root, exported_mats, per_obj_scale=None, default_scale=None):
     bpy.ops.wm.open_mainfile(filepath=os.path.join(EXPORTS_DIR, blend_file))
     msh_dir = os.path.join(models_root, "msh")
     mat_dir = os.path.join(models_root, "mat")
@@ -1089,7 +1099,12 @@ def export_static_mdl(blend_file, mdl_name, include_names, models_root, exported
             continue
         if include_names is not None and obj.name not in include_names:
             continue
-        msh_fn, used_mtls, tris = export_mesh_object(obj, msh_dir, obj.name, mat_dir, "mat/", exported_mats)
+        sc_info = (per_obj_scale or {}).get(obj.name, default_scale)
+        scale_xyz, scale_pivot = (sc_info if sc_info else (None, (0.0, 0.0, 0.0)))
+        msh_fn, used_mtls, tris = export_mesh_object(
+            obj, msh_dir, obj.name, mat_dir, "mat/", exported_mats,
+            scale_xyz=scale_xyz, scale_pivot=scale_pivot,
+        )
         total_tris += tris
         loc = obj.location
         rot_z = obj.rotation_euler.z
@@ -1100,11 +1115,14 @@ def export_static_mdl(blend_file, mdl_name, include_names, models_root, exported
 \t\t\t\t\t\ttransf = {fmt_transf_col_major(loc.x, loc.y, loc.z, 1.0, rot_z)},
 \t\t\t\t\t}},""")
         import mathutils
+        sx, sy, sz = scale_xyz if scale_xyz else (1.0, 1.0, 1.0)
+        px, py, pz = scale_pivot
         for corner in obj.bound_box:
             p = obj.matrix_world @ mathutils.Vector(corner)
+            ps = [px + (p[0] - px) * sx, py + (p[1] - py) * sy, pz + (p[2] - pz) * sz]
             for i in range(3):
-                min_pt[i] = min(min_pt[i], p[i])
-                max_pt[i] = max(max_pt[i], p[i])
+                min_pt[i] = min(min_pt[i], ps[i])
+                max_pt[i] = max(max_pt[i], ps[i])
 
     he = [(max_pt[i] - min_pt[i]) * 0.5 for i in range(3)]
     ctr = [(max_pt[i] + min_pt[i]) * 0.5 for i in range(3)]
@@ -1161,12 +1179,15 @@ def main():
     os.makedirs(st_models, exist_ok=True)
 
     exported_mats = {}
+    # Compact 8m x 8m urban drop-off pad (0.6667x X/Y, 0.85x Z)
+    dropoff_scale = ((8.0 / 12.0, 8.0 / 12.0, 0.85), (0.0, 0.0, 0.0))
     export_static_mdl(
         "drone_dropoff.blend",
         "drone_dropoff_pad",
         {"dropoff_apron", "dropoff_landing_pad", "dropoff_parcel_locker", "dropoff_infrastructure"},
         st_models,
         exported_mats,
+        default_scale=dropoff_scale,
     )
     export_static_mdl(
         "drone_dropoff.blend",
@@ -1174,13 +1195,16 @@ def main():
         {"dropoff_maintenance_kiosk"},
         st_models,
         exported_mats,
+        default_scale=dropoff_scale,
     )
+    # Ultra-compact 8m x 8m flush-tiling expansion pad module (0.50x X/Y, 0.75x Z)
     export_static_mdl(
         "drone_pad_module.blend",
         "drone_pad_module",
         None,
         st_models,
         exported_mats,
+        default_scale=((0.50, 0.50, 0.75), (0.0, 0.0, 0.0)),
     )
     export_static_mdl(
         "drone_hub.blend",
@@ -1189,12 +1213,14 @@ def main():
         st_models,
         exported_mats,
     )
+    # Keep hub buildings 38m x 32m full-size; shrink only the landing pad circle (13.8m -> 7.6m) around (-9, 1)
     export_static_mdl(
         "drone_hub.blend",
         "drone_hub_station",
         {"hub_apron", "hub_landing_pad", "hub_cargo_staging", "hub_infrastructure"},
         st_models,
         exported_mats,
+        per_obj_scale={"hub_landing_pad": ((0.55, 0.55, 1.0), (-9.0, 1.0, 0.0))},
     )
     print(f"DONE! Total shared station materials: {len(exported_mats)}")
 

@@ -60,29 +60,29 @@ function data()
 			}
 
 			local padFaces = {
-				{ { -6.0, -6.0, 0.0 }, { 6.0, -6.0, 0.0 }, { 6.0, 6.0, 0.0 }, { -6.0, 6.0, 0.0 } },
+				{ { -4.0, -4.0, 0.0 }, { 4.0, -4.0, 0.0 }, { 4.0, 4.0, 0.0 }, { -4.0, 4.0, 0.0 } },
 			}
 
-			-- Subconstruction 2: Unload-only urban cargo drop-off station (12m x 12m)
+			-- Subconstruction 2: Ultra-compact unload-only urban cargo drop-off station (8m x 8m)
 
 			local stationSubconstruction = {
 				runways = {},
 				laneLists = {},
 				models = {
-					-- Custom Blender 12m x 12m urban drone drop-off pad (concrete apron + D pad + parcel locker + lamps)
+					-- Custom Blender 8m x 8m urban drone drop-off pad (concrete apron + D pad + parcel locker + lamps)
 					{
 						id = "models/drone_dropoff_pad.mdl",
 						transf = transf.identity(),
 					},
 				},
-				-- Suppress TF3 grass/foliage tufts poking through the 0.06m concrete slab
+				-- Suppress TF3 grass/foliage tufts poking through the concrete slab
 				groundFaces = {
 					{
 						face = {
-							{ -6.0, -6.0, 0.0, 1.0 },
-							{ 6.0, -6.0, 0.0, 1.0 },
-							{ 6.0, 6.0, 0.0, 1.0 },
-							{ -6.0, 6.0, 0.0, 1.0 },
+							{ -4.0, -4.0, 0.0, 1.0 },
+							{ 4.0, -4.0, 0.0, 1.0 },
+							{ 4.0, 4.0, 0.0, 1.0 },
+							{ -4.0, 4.0, 0.0, 1.0 },
 						},
 						modes = {
 							{ type = "FILL", key = "::/terrain/materials/asphalt_01/asphalt_01.gtex" },
@@ -115,25 +115,25 @@ function data()
 
 			-- Street-edge cargo connection lane (linkable = true so nearby street buildings receive deliveries)
 			local inCurve = {
-				{ { -5.5, -6.0, 0.0 }, { -5.5, -6.0, 0.0 }, { 0.0, -6.0, 0.0 }, { 0.0, -6.0, 0.0 } },
-				{ { 0.0, -6.0, 0.0 }, { 0.0, -6.0, 0.0 }, { 5.5, -6.0, 0.0 }, { 5.5, -6.0, 0.0 } },
+				{ { -3.8, -4.0, 0.0 }, { -3.8, -4.0, 0.0 }, { 0.0, -4.0, 0.0 }, { 0.0, -4.0, 0.0 } },
+				{ { 0.0, -4.0, 0.0 }, { 0.0, -4.0, 0.0 }, { 3.8, -4.0, 0.0 }, { 3.8, -4.0, 0.0 } },
 			}
 			local inLane = laneutil.createLane(inCurve, { "PERSON", "CARGO" }, 10, 8, true)
 			table.insert(stationSubconstruction.laneLists, inLane)
 
-			-- Dedicated non-linkable terminal waiting lane joined to inLane at (0, -6, 0)
-			-- Keep >= 1.6m clear of padLane start (0, -1.95, 0) so PERSON/CARGO and HELICOPTER nodes never merge
+			-- Dedicated non-linkable terminal waiting lane joined to inLane at (0, -4, 0)
+			-- Keep >= 2.2m clear of padLane start (0, -0.8, 0) so PERSON/CARGO and HELICOPTER nodes never merge
 			local termCurve = {
-				{ { 0.0, -3.6, 0.0 }, { 0.0, -3.6, 0.0 }, { 0.0, -6.0, 0.0 }, { 0.0, -6.0, 0.0 } },
+				{ { 0.0, -3.0, 0.0 }, { 0.0, -3.0, 0.0 }, { 0.0, -4.0, 0.0 }, { 0.0, -4.0, 0.0 } },
 			}
 			local termLane = laneutil.createLane(termCurve, { "PERSON", "CARGO" }, 10, 8, false)
 			table.insert(stationSubconstruction.laneLists, termLane)
 			local termLaneIdx = #stationSubconstruction.laneLists - 1
 
-			-- Single continuous HELICOPTER laneList centered on custom D landing circle (y = +1.05)
+			-- Single continuous HELICOPTER laneList centered on custom 8m x 8m D landing circle (y = +0.70)
 			local padLaneCurve = {
-				{ { 0.0, -1.95, 0.0 }, { 0.0, -1.95, 0.0 }, { 0.0, 1.05, 0.0 }, { 0.0, 1.05, 0.0 } },
-				{ { 0.0,  1.05, 0.0 }, { 0.0,  1.05, 0.0 }, { 0.0, 4.05, 0.0 }, { 0.0, 4.05, 0.0 } },
+				{ { 0.0, -0.8, 0.0 }, { 0.0, -0.8, 0.0 }, { 0.0, 0.7, 0.0 }, { 0.0, 0.7, 0.0 } },
+				{ { 0.0,  0.7, 0.0 }, { 0.0,  0.7, 0.0 }, { 0.0, 2.2, 0.0 }, { 0.0, 2.2, 0.0 } },
 			}
 			local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 30, 8, false)
 			padLane.transf = transf.identity()
@@ -194,9 +194,9 @@ function data()
 				stationSubconstruction,
 			}
 
-			-- Snap cleanly outside road sidewalk/border to avoid clipping the 12m x 12m apron
+			-- Snap cleanly outside road sidewalk/border to avoid clipping the 8m x 8m apron (3.5m clearance)
 			result.snapPoint = {
-				transf = transf.rotZTransl(0, vec3.new(0, -9.5, 0)),
+				transf = transf.rotZTransl(0, vec3.new(0, -7.5, 0)),
 				snapToBaseEdgeTypes = { "STREET" },
 			}
 

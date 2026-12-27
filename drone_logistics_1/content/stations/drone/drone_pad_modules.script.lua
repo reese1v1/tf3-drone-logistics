@@ -7,9 +7,10 @@ local laneutil = require "::/scripts/construction/laneutil.lua"
 local HANGAR_TAXI_NODE = { 1.0, 1.0, 0.0 }
 local CARGO_ACCESS_NODE = { 0.0, -15.5, 0.0 }
 
--- Local module footprint (16m x 16m, D circle center at local y = +0.35)
-local PAD_HALF = 8.0
-local PAD_CENTER_Y = 0.35
+-- Local module footprint (ultra-compact 8m x 8m, D circle center at local y = +0.175)
+local PAD_HALF = 4.0
+local PAD_CENTER_Y = 0.175
+local PAD_LANE_HALF = 1.5
 local DEFAULT_TERMINAL_CAPACITY = 40
 
 local function makeScaleTransf(s, tx, ty, tz)
@@ -107,7 +108,7 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 	})
 
 	-- 3. Dedicated hub-space PERSON/CARGO branch linking pad waiting node to cargo junction
-	local worldPerson = transformPoint(tf, 0.0, -5.0, 0.0)
+	local worldPerson = transformPoint(tf, 0.0, -3.2, 0.0)
 	local padPersonCurve = {
 		{ worldPerson, worldPerson, CARGO_ACCESS_NODE, CARGO_ACCESS_NODE },
 	}
@@ -117,15 +118,16 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 	local padPersonLaneIdx = #stationSubconstruction.laneLists - 1
 
 	-- 4. Dedicated hub-space HELICOPTER taxi lane linking hangar apron to pad landing entry
-	--    East expansion row (slots 1004/1005) routes cleanly around hub_hangar [1.12..17.69] x [-2.83..14.09]
-	local worldLanding = transformPoint(tf, 0.0, PAD_CENTER_Y - 3.0, 0.0)
+	--    East expansion row (x > 18) routes cleanly around hub_hangar [1.12..17.69] x [-2.83..14.09]
+	local worldLanding = transformPoint(tf, 0.0, PAD_CENTER_Y - PAD_LANE_HALF, 0.0)
 	local taxiCurve
 	if worldLanding[1] > 18.0 then
-		local detourY = (worldLanding[2] >= 0.0) and 15.2 or -4.0
+		local detourY = (worldLanding[2] >= 0.0) and 15.2 or -6.2
+		local detourX = 18.2
 		taxiCurve = {
 			{ HANGAR_TAXI_NODE, HANGAR_TAXI_NODE, { 0.0, detourY, 0.0 }, { 0.0, detourY, 0.0 } },
-			{ { 0.0, detourY, 0.0 }, { 0.0, detourY, 0.0 }, { 20.0, detourY, 0.0 }, { 20.0, detourY, 0.0 } },
-			{ { 20.0, detourY, 0.0 }, { 20.0, detourY, 0.0 }, worldLanding, worldLanding },
+			{ { 0.0, detourY, 0.0 }, { 0.0, detourY, 0.0 }, { detourX, detourY, 0.0 }, { detourX, detourY, 0.0 } },
+			{ { detourX, detourY, 0.0 }, { detourX, detourY, 0.0 }, worldLanding, worldLanding },
 		}
 	else
 		taxiCurve = {
@@ -138,10 +140,10 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 
 	-- 5. Two separate HELICOPTER laneLists matching vanilla heliport.script.lua & Stage 1/2 working hub
 	local l1Curve = {
-		{ { 0.0, PAD_CENTER_Y - 3.0, 0.0 }, { 0.0, PAD_CENTER_Y - 3.0, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 } },
+		{ { 0.0, PAD_CENTER_Y - PAD_LANE_HALF, 0.0 }, { 0.0, PAD_CENTER_Y - PAD_LANE_HALF, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 } },
 	}
 	local l2Curve = {
-		{ { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y + 3.0, 0.0 }, { 0.0, PAD_CENTER_Y + 3.0, 0.0 } },
+		{ { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y + PAD_LANE_HALF, 0.0 }, { 0.0, PAD_CENTER_Y + PAD_LANE_HALF, 0.0 } },
 	}
 	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 30, 8, false)
 	l1.transf = tf

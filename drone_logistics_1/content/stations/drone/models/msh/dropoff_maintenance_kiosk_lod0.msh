@@ -3,84 +3,84 @@ return {
 	subMeshes = {
 			{
 				indices = {
-					normal = { count = 528, offset = 11384, },
-					position = { count = 528, offset = 10328, },
-					uv0 = { count = 528, offset = 10856, },
+					normal = { count = 528, offset = 11288, },
+					position = { count = 528, offset = 10232, },
+					uv0 = { count = 528, offset = 10760, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 528, offset = 12968, },
-					position = { count = 528, offset = 11912, },
-					uv0 = { count = 528, offset = 12440, },
+					normal = { count = 528, offset = 12872, },
+					position = { count = 528, offset = 11816, },
+					uv0 = { count = 528, offset = 12344, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 1968, offset = 17432, },
-					position = { count = 1968, offset = 13496, },
-					uv0 = { count = 1968, offset = 15464, },
+					normal = { count = 1968, offset = 17336, },
+					position = { count = 1968, offset = 13400, },
+					uv0 = { count = 1968, offset = 15368, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 144, offset = 19688, },
-					position = { count = 144, offset = 19400, },
-					uv0 = { count = 144, offset = 19544, },
+					normal = { count = 144, offset = 19592, },
+					position = { count = 144, offset = 19304, },
+					uv0 = { count = 144, offset = 19448, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 144, offset = 20120, },
-					position = { count = 144, offset = 19832, },
-					uv0 = { count = 144, offset = 19976, },
+					normal = { count = 144, offset = 20024, },
+					position = { count = 144, offset = 19736, },
+					uv0 = { count = 144, offset = 19880, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 672, offset = 21608, },
-					position = { count = 672, offset = 20264, },
-					uv0 = { count = 672, offset = 20936, },
+					normal = { count = 672, offset = 21512, },
+					position = { count = 672, offset = 20168, },
+					uv0 = { count = 672, offset = 20840, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 144, offset = 22568, },
-					position = { count = 144, offset = 22280, },
-					uv0 = { count = 144, offset = 22424, },
+					normal = { count = 144, offset = 22472, },
+					position = { count = 144, offset = 22184, },
+					uv0 = { count = 144, offset = 22328, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 1440, offset = 25592, },
-					position = { count = 1440, offset = 22712, },
-					uv0 = { count = 1440, offset = 24152, },
+					normal = { count = 1440, offset = 25496, },
+					position = { count = 1440, offset = 22616, },
+					uv0 = { count = 1440, offset = 24056, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 432, offset = 27896, },
-					position = { count = 432, offset = 27032, },
-					uv0 = { count = 432, offset = 27464, },
+					normal = { count = 432, offset = 27800, },
+					position = { count = 432, offset = 26936, },
+					uv0 = { count = 432, offset = 27368, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 528, offset = 29384, },
-					position = { count = 528, offset = 28328, },
-					uv0 = { count = 528, offset = 28856, },
+					normal = { count = 528, offset = 29288, },
+					position = { count = 528, offset = 28232, },
+					uv0 = { count = 528, offset = 28760, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 1728, offset = 33368, },
-					position = { count = 1728, offset = 29912, },
-					uv0 = { count = 1728, offset = 31640, },
+					normal = { count = 1728, offset = 33272, },
+					position = { count = 1728, offset = 29816, },
+					uv0 = { count = 1728, offset = 31544, },
 				},
 			},
 	},
 	vertexAttr = {
-		normal = { count = 1896, numComp = 3, offset = 8432, },
+		normal = { count = 1800, numComp = 3, offset = 8432, },
 		position = { count = 4752, numComp = 3, offset = 0, },
 		uv0 = { count = 3680, numComp = 2, offset = 4752, },
 	},
