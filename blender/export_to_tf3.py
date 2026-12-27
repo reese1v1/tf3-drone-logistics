@@ -143,10 +143,15 @@ def downsample_2x(arr):
 
 
 def write_dds(path, img_u8, is_dxt5=False):
-    """Write DXT1 (RGB) or DXT5 (RGBA constant alpha) DDS file with full mipmap chain."""
+    """Write DXT1 (RGB) or DXT5 (RGBA constant alpha) DDS file with full mipmap chain (min 64x64 for PC+Console ModHub validator)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     h, w = img_u8.shape[:2]
-    # Enforce power-of-2 >= 4 for cleanest mipmaps
+    # Enforce ModHub PC + Console (2x downscale) minimum dimension (>= 64x64)
+    if w < 64 or h < 64:
+        nw, nh = max(64, w), max(64, h)
+        img_u8 = np.tile(img_u8, ((nh + h - 1) // h, (nw + w - 1) // w, 1))[:nh, :nw]
+        h, w = img_u8.shape[:2]
+    # Enforce power-of-2 >= 64 for cleanest mipmaps
     assert (w & (w - 1)) == 0 and (h & (h - 1)) == 0, f"Texture not power-of-2: {w}x{h} for {path}"
 
     mips = []

@@ -5,13 +5,9 @@
             "role": "CREATOR"
         }
     ],
-    "description": "MOD_DRONE_LOGISTICS_DESCRIPTION",
-    "name": "MOD_DRONE_LOGISTICS_NAME",
-    "summary": "MOD_DRONE_LOGISTICS_SUMMARY",
-    "tags": [
-        "Stations",
-        "Vehicles",
-        "Cargo"
-    ],
+    "description": "一套面向《狂热运输3》的短途、高频、环保、超低占地面积电动货运无人机末端物流系统。\n\n核心特性：\n- 无人机物流中心（38m × 32m）：集成专属机库（与原版直升机隔离）与 1/2/4 初始起降坪，最多可扩展 16 个紧贴布局 8m × 8m 起降坪（合计 17 坪）。\n- 城市无人机卸货点（8m × 8m）：紧凑贴路、只卸不装，内置小型无人机专属维护池（半径 500m，池容量 2，不可购车）。\n- 5 款专属货仓派生机型（商店原生折叠分组）：通用型（loadSpeed 4）+ 厢式 / 料斗 / 液罐 / 平板（loadSpeed 8）。\n- 数值平衡：默认载货量 6（支持 1x/2x/4x 启动参数）、极速 150 km/h、购置价 60,000、维护费 12,000/年、噪音 6、零排放、寿命 50 年。\n- 电池充换电视觉：空坪待机暗态金属线圈 + 停靠装卸自动点亮的双层翠青色充电环、机背 4 段 SoC 电池包、玻璃换电柜与机库快充电池墙。\n- 内置简体中文 / English 双语词条。\n\nShort-range electric cargo drone last-mile logistics system for Transport Fever 3:\n- Expandable Drone Logistics Hub (1/2/4 initial pads + up to 16 flush 8m × 8m expansion pads)\n- Ultra-compact 8m × 8m unload-only Urban Drop-off Point with maintenance pool (radius 500m, pool 2)\n- 5 grouped cargo-pod variants (Universal / Box / Hopper / Tank / Flatbed) with 25 custom icons\n- Native battery charging & hot-swap visual FX (landed-only charging halo, 4-segment SoC bar, swap kiosks & hangar banks)\n- Balanced for high-frequency urban delivery (cap 6, 150 km/h, zero pollution, EN/ZH localized)",
+    "name": "无人机送货系统 / Drone Logistics System",
+    "summary": "短途电动货运无人机末端物流系统：可扩展物流中心、8m城市卸货点、5款货仓派生与充换电视觉。",
+    "tags": [],
     "url": "https://github.com/reese1v1/tf3-drone-logistics"
 }
