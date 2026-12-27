@@ -1,0 +1,43 @@
+function data()
+return {
+	__version = "",
+	order = 0,
+	params = {
+		emissive_scale = {
+			fragmentProperties = {
+				{
+					emissiveScale = { 22.000, 22.000, 22.000, },
+					fromTime = 0,
+					toTime = 24,
+				},
+			},
+		},
+		light_receiver = {
+			fragmentProperties = {
+				{
+					isLegacyMaterial = false,
+					lightMask = 2,
+				},
+			},
+		},
+		map_emissive = {
+			fragmentSamplers = {
+				emissiveTex = {
+					fileName = "tex/mat_emit_charge_ring_emi.dds",
+					type = "TWOD",
+					wrapS = "REPEAT",
+					wrapT = "REPEAT",
+				},
+			},
+		},
+		tex_animation = {
+			fragmentProperties = {
+				{
+					uvSpeed = { 0.550, 0, },
+				},
+			},
+		},
+	},
+	type = "EMISSIVE",
+}
+end

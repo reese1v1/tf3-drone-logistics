@@ -30,9 +30,15 @@ return {
 						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
 					},
 					{
-						materials = { "mat/mat_amber_paint_flat.mtl", "mat/mat_asphalt_dark.mtl", "mat/mat_slate_frame.mtl", "mat/mat_asphalt_pad.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_white_mark.mtl", "mat/mat_cyan_paint.mtl", "mat/mat_metal_dark.mtl", },
+						materials = { "mat/mat_amber_paint_flat.mtl", "mat/mat_asphalt_dark.mtl", "mat/mat_slate_frame.mtl", "mat/mat_asphalt_pad.mtl", "mat/mat_pad_ring_standby.mtl", "mat/mat_white_mark.mtl", "mat/mat_cyan_paint.mtl", "mat/mat_metal_dark.mtl", },
 						mesh = "msh/dropoff_landing_pad_lod0.msh",
 						name = "dropoff_landing_pad",
+						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+					},
+					{
+						materials = { "mat/mat_metal_dark.mtl", "mat/mat_copper_coil.mtl", "mat/mat_coil_strip_standby.mtl", "mat/mat_coil_strip_standby_cyan.mtl", "mat/mat_gold_contact.mtl", "mat/mat_conduit_cable.mtl", "mat/mat_amber_safety.mtl", "mat/mat_slate_frame.mtl", },
+						mesh = "msh/dropoff_pad_charging_coil_lod0.msh",
+						name = "dropoff_pad_charging_coil",
 						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
 					},
 					{

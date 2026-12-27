@@ -1,14 +1,14 @@
 function data()
 return {
 	boundingInfo = {
-		bbMax = { 3.5733, 0.6167, 2.2482, },
-		bbMin = { 2.9600, -0.2867, 0.0510, },
+		bbMax = { 3.7000, 1.3472, 2.8260, },
+		bbMin = { 2.6840, -0.5205, 0.0510, },
 	},
 	collider = {
 		params = {
-			halfExtents = { 0.3067, 0.4517, 1.0986, },
+			halfExtents = { 0.5080, 0.9339, 1.3875, },
 		},
-		transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 3.266667, 0.165000, 1.149625, 1, },
+		transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 3.192000, 0.413354, 1.438500, 1, },
 		type = "BOX",
 	},
 	lods = {
@@ -18,10 +18,37 @@ return {
 				transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
 				children = {
 					{
-						materials = { "mat/mat_concrete_curb.mtl", "mat/mat_slate_frame.mtl", "mat/mat_metal_dark.mtl", "mat/mat_cyan_soft_emissive.mtl", "mat/mat_green_emissive.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_amber_emissive.mtl", "mat/mat_amber_safety.mtl", "mat/mat_metal_silver.mtl", "mat/mat_slate_panel.mtl", "mat/mat_tire_rubber.mtl", },
-						mesh = "msh/dropoff_maintenance_kiosk_lod0.msh",
-						name = "dropoff_maintenance_kiosk",
-						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+						materials = { "mat/mat_concrete_curb.mtl", "mat/mat_cabinet_slate.mtl", "mat/mat_amber_safety.mtl", "mat/mat_metal_dark.mtl", "mat/mat_emerald_emissive.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_emerald_soft_emissive.mtl", "mat/mat_slate_frame.mtl", "mat/mat_metal_silver.mtl", "mat/mat_battery_pack_body.mtl", "mat/mat_arm_aluminum.mtl", "mat/mat_bay_glass.mtl", "mat/mat_slate_panel.mtl", },
+						mesh = "msh/dropoff_battery_kiosk_lod0.msh",
+						name = "dropoff_battery_kiosk",
+						transf = { -0.000000, -1.000000, 0, 0, 1.000000, -0.000000, 0, 0, 0, 0, 1.000000, 0, 3.260000, 0.300000, 0.051000, 1, },
+					},
+					{
+						materials = { "mat/mat_charge_pulse_emerald.mtl", "mat/mat_metal_dark.mtl", "mat/mat_charge_pulse_cyan.mtl", },
+						mesh = "msh/dropoff_battery_kiosk_beacon_lod0.msh",
+						name = "dropoff_battery_kiosk_beacon",
+						transf = { -0.000000, -1.000000, 0, 0, 1.000000, -0.000000, 0, 0, 0, 0, 1.000000, 0, 3.260000, 0.300000, 2.631000, 1, },
+						animations = {
+							forever = { params = { id = "ani/forever/charge_beacon_spin.ani", }, type = "FILE_REF", },
+						},
+					},
+					{
+						materials = { "mat/mat_charge_pulse_emerald.mtl", },
+						mesh = "msh/dropoff_battery_kiosk_soc_bar_lod0.msh",
+						name = "dropoff_battery_kiosk_soc_bar",
+						transf = { -0.000000, -1.000000, 0, 0, 1.000000, -0.000000, 0, 0, 0, 0, 1.000000, 0, 2.735000, 1.015000, 0.651000, 1, },
+						animations = {
+							forever = { params = { id = "ani/forever/soc_bar_pulse_dropoff.ani", }, type = "FILE_REF", },
+						},
+					},
+					{
+						materials = { "mat/mat_amber_safety.mtl", "mat/mat_arm_aluminum.mtl", "mat/mat_slate_frame.mtl", "mat/mat_metal_dark.mtl", "mat/mat_emerald_emissive.mtl", },
+						mesh = "msh/dropoff_battery_kiosk_swap_arm_lod0.msh",
+						name = "dropoff_battery_kiosk_swap_arm",
+						transf = { -0.000000, -1.000000, 0, 0, 1.000000, -0.000000, 0, 0, 0, 0, 1.000000, 0, 3.130400, 1.110000, 1.171000, 1, },
+						animations = {
+							forever = { params = { id = "ani/forever/swap_arm_idle.ani", }, type = "FILE_REF", },
+						},
 					},
 				},
 			},
@@ -29,7 +56,29 @@ return {
 			visibleTo = 3500,
 		},
 	},
-	metadata = { },
+	metadata = {
+		lightSourceList = {
+			lights = {
+				{
+					color = { 0.1200, 0.8800, 0.8200, },
+					fadeOutStart = 400,
+					fromTime = 0,
+					invertMask = true,
+					lightId = "",
+					mask = 0,
+					meshId = "",
+					mode = "LIGHT",
+					radius = 4.0,
+					strength = 1.6,
+					toTime = 24,
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 2.6000, 0.3000, 1.9000, 1, },
+					type = "POINT",
+					visibleFrom = -1,
+					visibleTo = 600,
+				},
+			},
+		},
+	},
 	version = 2,
 }
 end

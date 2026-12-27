@@ -1,0 +1,81 @@
+function data()
+return {
+	subMeshes = {
+			{
+				indices = {
+					normal = { count = 2112, offset = 30232, },
+					position = { count = 2112, offset = 26008, },
+					uv0 = { count = 2112, offset = 28120, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 2880, offset = 38104, },
+					position = { count = 2880, offset = 32344, },
+					uv0 = { count = 2880, offset = 35224, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 2304, offset = 45592, },
+					position = { count = 2304, offset = 40984, },
+					uv0 = { count = 2304, offset = 43288, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 8448, offset = 64792, },
+					position = { count = 8448, offset = 47896, },
+					uv0 = { count = 8448, offset = 56344, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 5616, offset = 84472, },
+					position = { count = 5616, offset = 73240, },
+					uv0 = { count = 5616, offset = 78856, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 2880, offset = 95848, },
+					position = { count = 2880, offset = 90088, },
+					uv0 = { count = 2880, offset = 92968, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 288, offset = 99304, },
+					position = { count = 288, offset = 98728, },
+					uv0 = { count = 288, offset = 99016, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 144, offset = 99880, },
+					position = { count = 144, offset = 99592, },
+					uv0 = { count = 144, offset = 99736, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 2304, offset = 104632, },
+					position = { count = 2304, offset = 100024, },
+					uv0 = { count = 2304, offset = 102328, },
+				},
+			},
+			{
+				indices = {
+					normal = { count = 144, offset = 107224, },
+					position = { count = 144, offset = 106936, },
+					uv0 = { count = 144, offset = 107080, },
+				},
+			},
+	},
+	vertexAttr = {
+		normal = { count = 600, numComp = 3, offset = 25408, },
+		position = { count = 16800, numComp = 3, offset = 0, },
+		uv0 = { count = 8608, numComp = 2, offset = 16800, },
+	},
+}
+end

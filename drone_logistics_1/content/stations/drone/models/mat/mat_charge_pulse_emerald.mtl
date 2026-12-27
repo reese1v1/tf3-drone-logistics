@@ -1,0 +1,43 @@
+function data()
+return {
+	__version = "",
+	order = 0,
+	params = {
+		emissive_scale = {
+			fragmentProperties = {
+				{
+					emissiveScale = { 16.000, 16.000, 16.000, },
+					fromTime = 0,
+					toTime = 24,
+				},
+			},
+		},
+		light_receiver = {
+			fragmentProperties = {
+				{
+					isLegacyMaterial = false,
+					lightMask = 2,
+				},
+			},
+		},
+		map_emissive = {
+			fragmentSamplers = {
+				emissiveTex = {
+					fileName = "tex/mat_charge_pulse_emerald_emi.dds",
+					type = "TWOD",
+					wrapS = "REPEAT",
+					wrapT = "REPEAT",
+				},
+			},
+		},
+		tex_animation = {
+			fragmentProperties = {
+				{
+					uvSpeed = { 0.450, 0, },
+				},
+			},
+		},
+	},
+	type = "EMISSIVE",
+}
+end

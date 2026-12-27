@@ -53,7 +53,7 @@ return {
 
     drone = {
         scale = 0.50,
-        capacity = 12, -- displayed as 3 cargo units in TF3 UI (internal 4:1 ratio)
+        capacity = 24, -- displayed as 6 cargo units in TF3 UI (internal 4:1 ratio)
         price = 60000,
         runningCosts = 12000,
         -- Specialized pods load 2x faster than Universal (matches vanilla faw_jiefang_j6p 10 vs 5)

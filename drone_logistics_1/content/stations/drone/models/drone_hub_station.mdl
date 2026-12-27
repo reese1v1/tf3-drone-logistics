@@ -24,6 +24,39 @@ return {
 						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
 					},
 					{
+						materials = { "mat/mat_concrete_curb.mtl", "mat/mat_cabinet_slate.mtl", "mat/mat_amber_safety.mtl", "mat/mat_metal_dark.mtl", "mat/mat_emerald_emissive.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_emerald_soft_emissive.mtl", "mat/mat_slate_frame.mtl", "mat/mat_metal_silver.mtl", "mat/mat_battery_pack_body.mtl", "mat/mat_arm_aluminum.mtl", "mat/mat_bay_glass.mtl", "mat/mat_amber_emissive.mtl", "mat/mat_copper_coil.mtl", },
+						mesh = "msh/hub_battery_swap_station_lod0.msh",
+						name = "hub_battery_swap_station",
+						transf = { 0.898794, -0.438371, 0, 0, 0.438371, 0.898794, 0, 0, 0, 0, 1.000000, 0, -11.300000, 6.050000, 0.080000, 1, },
+					},
+					{
+						materials = { "mat/mat_charge_pulse_emerald.mtl", "mat/mat_metal_dark.mtl", "mat/mat_charge_pulse_cyan.mtl", },
+						mesh = "msh/hub_battery_swap_station_beacon_lod0.msh",
+						name = "hub_battery_swap_station_beacon",
+						transf = { 0.898794, -0.438371, 0, 0, 0.438371, 0.898794, 0, 0, 0, 0, 1.000000, 0, -11.731421, 6.260418, 3.040000, 1, },
+						animations = {
+							forever = { params = { id = "ani/forever/charge_beacon_spin.ani", }, type = "FILE_REF", },
+						},
+					},
+					{
+						materials = { "mat/mat_charge_pulse_emerald.mtl", },
+						mesh = "msh/hub_battery_swap_station_soc_bar_lod0.msh",
+						name = "hub_battery_swap_station_soc_bar",
+						transf = { 0.898794, -0.438371, 0, 0, 0.438371, 0.898794, 0, 0, 0, 0, 1.000000, 0, -12.638832, 5.985364, 0.680000, 1, },
+						animations = {
+							forever = { params = { id = "ani/forever/soc_bar_pulse_hub.ani", }, type = "FILE_REF", },
+						},
+					},
+					{
+						materials = { "mat/mat_amber_safety.mtl", "mat/mat_arm_aluminum.mtl", "mat/mat_slate_frame.mtl", "mat/mat_metal_dark.mtl", "mat/mat_emerald_emissive.mtl", },
+						mesh = "msh/hub_battery_swap_station_swap_arm_lod0.msh",
+						name = "hub_battery_swap_station_swap_arm",
+						transf = { 0.898794, -0.438371, 0, 0, 0.438371, 0.898794, 0, 0, 0, 0, 1.000000, 0, -12.584628, 6.484298, 1.360000, 1, },
+						animations = {
+							forever = { params = { id = "ani/forever/swap_arm_idle.ani", }, type = "FILE_REF", },
+						},
+					},
+					{
 						materials = { "mat/mat_amber_paint_flat.mtl", "mat/mat_slate_frame.mtl", "mat/mat_concrete_curb.mtl", "mat/mat_amber_safety.mtl", "mat/mat_metal_light.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_crate_orange.mtl", "mat/mat_wood_pallet.mtl", "mat/mat_crate_warm.mtl", "mat/mat_metal_dark.mtl", "mat/mat_white_mark.mtl", "mat/mat_crate_blue.mtl", "mat/mat_tire_rubber.mtl", "mat/mat_metal_silver.mtl", "mat/mat_amber_emissive.mtl", "mat/mat_cyan_soft_emissive.mtl", "mat/mat_green_emissive.mtl", "mat/mat_slate_panel.mtl", },
 						mesh = "msh/hub_cargo_staging_lod0.msh",
 						name = "hub_cargo_staging",
@@ -36,9 +69,15 @@ return {
 						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
 					},
 					{
-						materials = { "mat/mat_amber_paint_flat.mtl", "mat/mat_asphalt_dark.mtl", "mat/mat_slate_frame.mtl", "mat/mat_asphalt_pad.mtl", "mat/mat_cyan_emissive.mtl", "mat/mat_white_mark.mtl", "mat/mat_cyan_paint.mtl", "mat/mat_metal_dark.mtl", },
+						materials = { "mat/mat_amber_paint_flat.mtl", "mat/mat_asphalt_dark.mtl", "mat/mat_slate_frame.mtl", "mat/mat_asphalt_pad.mtl", "mat/mat_pad_ring_standby.mtl", "mat/mat_white_mark.mtl", "mat/mat_cyan_paint.mtl", "mat/mat_metal_dark.mtl", },
 						mesh = "msh/hub_landing_pad_lod0.msh",
 						name = "hub_landing_pad",
+						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
+					},
+					{
+						materials = { "mat/mat_metal_dark.mtl", "mat/mat_copper_coil.mtl", "mat/mat_coil_strip_standby.mtl", "mat/mat_coil_strip_standby_cyan.mtl", "mat/mat_gold_contact.mtl", "mat/mat_conduit_cable.mtl", "mat/mat_amber_safety.mtl", "mat/mat_slate_frame.mtl", },
+						mesh = "msh/hub_pad_charging_coil_lod0.msh",
+						name = "hub_pad_charging_coil",
 						transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 0.000000, 0.000000, 0.000000, 1, },
 					},
 				},
@@ -47,7 +86,29 @@ return {
 			visibleTo = 3500,
 		},
 	},
-	metadata = { },
+	metadata = {
+		lightSourceList = {
+			lights = {
+				{
+					color = { 0.1200, 0.8800, 0.8200, },
+					fadeOutStart = 400,
+					fromTime = 0,
+					invertMask = true,
+					lightId = "",
+					mask = 0,
+					meshId = "",
+					mode = "LIGHT",
+					radius = 5.5,
+					strength = 1.9,
+					toTime = 24,
+					transf = { 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -11.0000, 5.1000, 2.2000, 1, },
+					type = "POINT",
+					visibleFrom = -1,
+					visibleTo = 600,
+				},
+			},
+		},
+	},
 	version = 2,
 }
 end
