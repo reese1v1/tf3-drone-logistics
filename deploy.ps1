@@ -40,10 +40,28 @@ foreach ($rel in $JsonFiles) {
     Write-Host "  [OK] $rel"
 }
 
-# Mirror to staging_area
+# Mirror to staging_area (preserve TF3's mod.io ID binding and manually placed cover images)
+$TargetMetaDir = Join-Path $TargetDir '_metadata'
+$SavedMetaFiles = @{}
+if (Test-Path $TargetMetaDir) {
+    Get-ChildItem -Path $TargetMetaDir -File | Where-Object {
+        $_.Name -eq 'mod.io_fileid.txt' -or $_.Extension -match '^\.(png|jpe?g|webp)$'
+    } | ForEach-Object {
+        $SavedMetaFiles[$_.Name] = [System.IO.File]::ReadAllBytes($_.FullName)
+        Write-Host "Preserving _metadata\$($_.Name)"
+    }
+}
+
 Write-Host "Deploying to: $TargetDir"
 if (Test-Path $TargetDir) {
     Remove-Item -Path $TargetDir -Recurse -Force
 }
 Copy-Item -Path $SourceDir -Destination $TargetDir -Recurse -Force
+
+if ($SavedMetaFiles.Count -gt 0) {
+    New-Item -ItemType Directory -Path $TargetMetaDir -Force | Out-Null
+    foreach ($kv in $SavedMetaFiles.GetEnumerator()) {
+        [System.IO.File]::WriteAllBytes((Join-Path $TargetMetaDir $kv.Key), $kv.Value)
+    }
+}
 Write-Host "Deploy complete!"
