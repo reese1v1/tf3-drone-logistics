@@ -1264,8 +1264,8 @@ return {{
 \t\t\t\tchildren = {{
 \t\t\t\t\t{{
 \t\t\t\t\t\tname = "drone_root",
-\t\t\t\t\t\t-- 0.50x ultra-compact visual scale; tx=-1.60 centers drone on D pad (measured from in-game screenshots)
-\t\t\t\t\t\ttransf = {tf3.fmt_transf_col_major(-1.60, 0.0, 0.0, 0.50)},
+\t\t\t\t\t\t-- 0.50x ultra-compact visual scale; TF3 parks RootNode at padLane end cy+1.50m, so tx=-1.50 centers drone+ring on cy
+\t\t\t\t\t\ttransf = {tf3.fmt_transf_col_major(-1.50, 0.0, 0.0, 0.50)},
 \t\t\t\t\t\tchildren = {{
 {chr(10).join(all_children)}
 \t\t\t\t\t\t}},

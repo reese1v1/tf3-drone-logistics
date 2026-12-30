@@ -395,12 +395,12 @@ def add_battery_pack_unit(
 ):
     """Compact swappable Li-ion battery pack with aluminum latches, amber handle & SoC LED bar."""
     mb.add_box((cx, cy, cz), (w, d, h), mats["battery_pack_body"], bevel=min(0.014, h * 0.12))
-    # Aluminum side latch rails
+    # Aluminum side latch rails (clearly proud of pack side faces)
     for sx in (-1.0, 1.0):
-        mb.add_box((cx + sx * (w * 0.46), cy, cz), (w * 0.09, d * 0.92, h * 0.78), mats["arm_aluminum"])
+        mb.add_box((cx + sx * (w * 0.48), cy, cz), (w * 0.09, d * 0.88, h * 0.78), mats["arm_aluminum"])
     # Amber quick-pull handle bar on front face
     fy = cy + front_sign_y * (d * 0.50 + 0.012)
-    mb.add_box((cx - w * 0.20, fy, cz + h * 0.18), (w * 0.34, 0.024, h * 0.20), mats["amber_safety"])
+    mb.add_box((cx - w * 0.20, fy, cz + h * 0.18), (w * 0.34, 0.020, h * 0.20), mats["amber_safety"])
     # 4-segment State-of-Charge LED bar (crisp dark divider gaps so all 4 LEDs read clearly!)
     seg_w = w * 0.068
     seg_gap = w * 0.030
@@ -418,7 +418,7 @@ def add_battery_pack_unit(
                 smat = mats["amber_emissive"]
         else:
             smat = mats["metal_dark"]
-        mb.add_box((sx, fy + front_sign_y * 0.008, cz - h * 0.06), (seg_w, 0.014, h * 0.34), smat)
+        mb.add_box((sx, fy + front_sign_y * 0.010, cz - h * 0.06), (seg_w, 0.012, h * 0.34), smat)
 
 
 def build_inductive_pad_upgrade(
@@ -451,52 +451,88 @@ def build_inductive_pad_upgrade(
     strip_out_r = white_out_r + annulus * 0.87
 
     z_base = z_asphalt_top - 0.002
-    z_coil = z_asphalt_top + 0.005
-    z_strip = z_asphalt_top + 0.0065
+    z_lip = z_asphalt_top + 0.010
+    z_coil = z_asphalt_top + 0.012
+    z_strip = z_asphalt_top + 0.012
 
-    # Dark recessed dielectric trough ring under the coils
-    mb.add_ring_arc(cx, cy, coil_in_r - 0.025, strip_out_r + 0.020, z_base, z_asphalt_top + 0.0025, mats["metal_dark"], segments=48)
-
-    # 8 curved brushed-copper inductive coil segments separated by clean resin gaps
-    n_seg = 8
-    gap = 0.085
-    for i in range(n_seg):
-        a0 = i * (math.tau / n_seg) + gap * 0.5
-        a1 = (i + 1) * (math.tau / n_seg) - gap * 0.5
-        mb.add_ring_arc(cx, cy, coil_in_r, coil_out_r, z_base, z_coil, mats["copper_coil"], a0, a1, segments=6)
-        # Matching slim UNLIT standby diffuser strip arc (lights up via drone props_off halo when landed!)
-        smat = mats["coil_strip_standby"] if (i % 2 == 0) else mats["coil_strip_standby_cyan"]
-        mb.add_ring_arc(cx, cy, strip_in_r, strip_out_r, z_base, z_strip, smat, a0 + 0.02, a1 - 0.02, segments=6)
-
-    # 4 flush brushed-gold contact pads at diagonals (45, 135, 225, 315 deg) centered on copper annulus
+    # 4 diagonal gold contact terminal dimensions (calculated before ring arcs so copper/divider
+    # cleanly leave open bays for the terminals with ZERO vertical or XY overlap!).
     contact_r = 0.5 * (coil_in_r + coil_out_r)
     pad_len = 0.42 * scale_factor
-    pad_wid = (coil_out_r - coil_in_r) * 1.18
+    pad_wid = (coil_out_r - coil_in_r) * 1.04
+    bezel_t = 0.022
+    diag_half_gap = math.atan2(pad_len * 0.5 + bezel_t + 0.015, contact_r)
+
+    # Non-overlapping concentric dark dielectric outer lip (8mm radial gap outside standby strips
+    # to eliminate 48-seg vs 6-seg chord touching on dropoff/hub/pad_module)
+    mb.add_ring_arc(cx, cy, strip_out_r + 0.008, strip_out_r + 0.028, z_base, z_lip, mats["metal_dark"], segments=48)
+
+    # 8 curved brushed-copper inductive coil segments, inner/middle dielectric lip arcs, and
+    # 8 standby diffuser strips — strictly non-overlapping in XY and clear of the 4 diagonal
+    # gold contact bays.
+    n_seg = 8
+    cardinal_half_gap = 0.0425
+    for i in range(n_seg):
+        a_start_raw = i * (math.tau / n_seg)
+        a_end_raw = (i + 1) * (math.tau / n_seg)
+        # Odd boundaries are diagonals (45, 135, 225, 315 deg) where contact terminals sit
+        g0 = diag_half_gap if (i % 2 == 1) else cardinal_half_gap
+        g1 = diag_half_gap if ((i + 1) % 2 == 1) else cardinal_half_gap
+        a0 = a_start_raw + g0
+        a1 = a_end_raw - g1
+        if a1 > a0 + 0.02:
+            mb.add_ring_arc(cx, cy, coil_in_r - 0.027, coil_in_r - 0.005, z_base, z_lip, mats["metal_dark"], a0, a1, segments=6)
+            mb.add_ring_arc(cx, cy, coil_in_r, coil_out_r, z_base, z_coil, mats["copper_coil"], a0, a1, segments=6)
+            mb.add_ring_arc(cx, cy, coil_out_r + 0.005, strip_in_r - 0.005, z_base, z_lip, mats["metal_dark"], a0, a1, segments=6)
+        # Standby diffuser strips sit radially outside the contact terminals (full 8-segment rhythm)
+        sa0 = a_start_raw + cardinal_half_gap + 0.02
+        sa1 = a_end_raw - cardinal_half_gap - 0.02
+        smat = mats["coil_strip_standby"] if (i % 2 == 0) else mats["coil_strip_standby_cyan"]
+        mb.add_ring_arc(cx, cy, strip_in_r, strip_out_r, z_base, z_strip, smat, sa0, sa1, segments=6)
+
+    # 4 flush brushed-gold contact pads at diagonals (45, 135, 225, 315 deg)
+    # Hollow 4-piece bezel frame around the gold plate + raised standby indicator dots on bezel ends
+    # so NO horizontal faces overlap anywhere in the contact pad assembly!
     for deg in (45.0, 135.0, 225.0, 315.0):
         ang = math.radians(deg)
-        px = cx + contact_r * math.cos(ang)
-        py = cy + contact_r * math.sin(ang)
-        # Dark recessed bezel frame
+        dx, dy = math.cos(ang), math.sin(ang)
+        tx, ty = -dy, dx
+        px = cx + contact_r * dx
+        py = cy + contact_r * dy
+        # Hollow dark dielectric bezel frame (4 non-overlapping edge bars, z_base .. z_asphalt_top + 0.011)
+        bz_c = 0.5 * (z_base + (z_asphalt_top + 0.011))
+        bz_h = (z_asphalt_top + 0.011) - z_base
+        for sr in (-1.0, 1.0):
+            r_off = sr * (pad_wid * 0.5 + bezel_t * 0.5)
+            mb.add_box(
+                (px + dx * r_off, py + dy * r_off, bz_c),
+                (bezel_t, pad_len + bezel_t * 2.0, bz_h),
+                mats["metal_dark"],
+                rot_euler=(0.0, 0.0, ang),
+            )
+        for st in (-1.0, 1.0):
+            t_off = st * (pad_len * 0.5 + bezel_t * 0.5)
+            mb.add_box(
+                (px + tx * t_off, py + ty * t_off, bz_c),
+                (pad_wid, bezel_t, bz_h),
+                mats["metal_dark"],
+                rot_euler=(0.0, 0.0, ang),
+            )
+        # Flush gold contact pad plate strictly inside hollow bezel (z_base .. z_asphalt_top + 0.014)
+        gp_c = 0.5 * (z_base + (z_asphalt_top + 0.014))
+        gp_h = (z_asphalt_top + 0.014) - z_base
         mb.add_box(
-            (px, py, z_asphalt_top + 0.0025),
-            (pad_wid + 0.04, pad_len + 0.04, 0.007),
-            mats["metal_dark"],
-            rot_euler=(0.0, 0.0, ang),
-        )
-        # Flush gold contact pad plate
-        mb.add_box(
-            (px, py, z_asphalt_top + 0.0045),
-            (pad_wid, pad_len, 0.006),
+            (px, py, gp_c),
+            (pad_wid, pad_len, gp_h),
             mats["gold_contact"],
             rot_euler=(0.0, 0.0, ang),
         )
-        # Tiny corner fastener / standby indicator dots (unlit while pad is empty)
-        dx, dy = math.cos(ang), math.sin(ang)
-        tx, ty = -dy, dx
-        for s in (-1.0, 1.0):
+        # Standby indicator bars seated cleanly on the bezel ends (no overlap with gold plate!)
+        for st in (-1.0, 1.0):
+            t_off = st * (pad_len * 0.5 + bezel_t * 0.5)
             mb.add_box(
-                (px + tx * (pad_len * 0.36 * s), py + ty * (pad_len * 0.36 * s), z_asphalt_top + 0.0078),
-                (pad_wid * 0.25, 0.032 * scale_factor, 0.0025),
+                (px + tx * t_off, py + ty * t_off, z_asphalt_top + 0.015),
+                (pad_wid * 0.34, bezel_t * 0.85, 0.008),
                 mats["coil_strip_standby"],
                 rot_euler=(0.0, 0.0, ang),
             )
@@ -515,18 +551,18 @@ def build_inductive_pad_upgrade(
         conduit_w = 0.16 * scale_factor
         conduit_h = 0.026
         mb.add_box((mid_x, mid_y, z_apron + conduit_h * 0.5), (seg_len, conduit_w, conduit_h), mats["conduit_cable"], rot_euler=(0, 0, yaw), bevel=0.006)
-        # Unlit standby diffuser stripe down top of conduit (pad inactive while empty)
-        mb.add_box((mid_x, mid_y, z_apron + conduit_h + 0.002), (seg_len * 0.96, conduit_w * 0.28, 0.004), mats["coil_strip_standby"], rot_euler=(0, 0, yaw))
+        # Unlit standby diffuser stripe down top of conduit (10mm proud of conduit top)
+        mb.add_box((mid_x, mid_y, z_apron + conduit_h + 0.005), (seg_len * 0.96, conduit_w * 0.28, 0.010), mats["coil_strip_standby"], rot_euler=(0, 0, yaw))
         # Steel hold-down saddle clamps
         n_clamps = max(2, int(seg_len / 0.65) + 1)
         for k in range(n_clamps):
             t = k / max(1, n_clamps - 1)
             clx = p0x + (p1x - p0x) * t
             cly = p0y + (p1y - p0y) * t
-            mb.add_box((clx, cly, z_apron + conduit_h * 0.55), (0.06, conduit_w + 0.07, conduit_h + 0.008), mats["amber_safety"], rot_euler=(0, 0, yaw))
+            mb.add_box((clx, cly, z_apron + (conduit_h + 0.018) * 0.5), (0.06, conduit_w + 0.07, conduit_h + 0.018), mats["amber_safety"], rot_euler=(0, 0, yaw))
         # Pad-rim armored junction box (standby dark diffuser cap)
         mb.add_box((p0x + ux * 0.08, p0y + uy * 0.08, z_apron + 0.045), (0.24 * scale_factor, 0.26 * scale_factor, 0.09), mats["slate_frame"], rot_euler=(0, 0, yaw), bevel=0.01)
-        mb.add_box((p0x + ux * 0.08, p0y + uy * 0.08, z_apron + 0.092), (0.12 * scale_factor, 0.14 * scale_factor, 0.01), mats["coil_strip_standby"], rot_euler=(0, 0, yaw))
+        mb.add_box((p0x + ux * 0.08, p0y + uy * 0.08, z_apron + 0.096), (0.12 * scale_factor, 0.14 * scale_factor, 0.014), mats["coil_strip_standby"], rot_euler=(0, 0, yaw))
 
     return mb.finalize()
 
@@ -584,11 +620,11 @@ def build_battery_swap_cabinet(
     # Main dark slate body (leave shallow front recess for glazed battery bay)
     mb.add_box((0.0, 0.0, z_body + h_cab * 0.5), (w_cab, d_cab, h_cab), mats["cabinet_slate"], bevel=0.025)
 
-    # Safety-amber lower kickplate wrapping front & sides
-    mb.add_box((0.0, -d_cab * 0.5 - 0.008, z_body + 0.13), (w_cab + 0.01, 0.02, 0.20), mats["amber_safety"])
-    mb.add_box((0.0,  d_cab * 0.5 + 0.008, z_body + 0.13), (w_cab + 0.01, 0.02, 0.20), mats["amber_safety"])
+    # Safety-amber lower kickplate wrapping front & sides (non-overlapping corners)
+    mb.add_box((0.0, -d_cab * 0.5 - 0.010, z_body + 0.13), (w_cab + 0.04, 0.02, 0.20), mats["amber_safety"])
+    mb.add_box((0.0,  d_cab * 0.5 + 0.010, z_body + 0.13), (w_cab + 0.04, 0.02, 0.20), mats["amber_safety"])
     for sx in (-1.0, 1.0):
-        mb.add_box((sx * (w_cab * 0.5 + 0.008), 0.0, z_body + 0.13), (0.02, d_cab + 0.01, 0.20), mats["amber_safety"])
+        mb.add_box((sx * (w_cab * 0.5 + 0.010), 0.0, z_body + 0.13), (0.02, d_cab, 0.20), mats["amber_safety"])
 
     # Overhanging sloped weather canopy hood + wrap-around glowing cyan/emerald header strips
     mb.add_box((0.0, -0.04, z_body + h_cab + 0.06), (w_cab + 0.14, d_cab + 0.20, 0.11), mats["metal_dark"], rot_euler=(0.05, 0, 0), bevel=0.018)
@@ -608,31 +644,32 @@ def build_battery_swap_cabinet(
     mb.add_box((bay_x, bay_y_front - 0.05, bay_z0 + bay_h - 0.04), (bay_w * 0.88, 0.08, 0.025), mats["emerald_soft_emissive"])
     # Outer metallic perimeter frame mullions around bay window
     fw = 0.055
-    mb.add_box((bay_x, bay_y_front - 0.12, bay_z0 - fw * 0.4), (bay_w + fw * 2, 0.16, fw), mats["slate_frame"])
-    mb.add_box((bay_x, bay_y_front - 0.12, bay_z0 + bay_h + fw * 0.4), (bay_w + fw * 2, 0.16, fw), mats["slate_frame"])
-    mb.add_box((bay_x - bay_w * 0.5 - fw * 0.4, bay_y_front - 0.12, bay_zc), (fw, 0.16, bay_h + fw), mats["slate_frame"])
-    mb.add_box((bay_x + bay_w * 0.5 + fw * 0.4, bay_y_front - 0.12, bay_zc), (fw, 0.16, bay_h + fw), mats["slate_frame"])
+    mb.add_box((bay_x, bay_y_front - 0.130, bay_z0 - fw * 0.4), (bay_w + fw * 2, 0.18, fw), mats["slate_frame"])
+    mb.add_box((bay_x, bay_y_front - 0.130, bay_z0 + bay_h + fw * 0.4), (bay_w + fw * 2, 0.18, fw), mats["slate_frame"])
+    mb.add_box((bay_x - bay_w * 0.5 - fw * 0.4, bay_y_front - 0.130, bay_zc), (fw, 0.18, bay_h + fw), mats["slate_frame"])
+    mb.add_box((bay_x + bay_w * 0.5 + fw * 0.4, bay_y_front - 0.130, bay_zc), (fw, 0.18, bay_h + fw), mats["slate_frame"])
 
-    # Stacked battery packs seated on steel tray shelves (soc_levels realistic mix of charged/charging)
+    # Stacked battery packs seated on steel tray shelves (shelf lip extends 22.5mm proud of pack body;
+    # zero coplanar overlap on front, back, or side faces!)
     soc_pattern = [4, 4, 3, 2] if pack_count == 4 else [4, 3, 2]
     for i in range(pack_count):
         pz = bay_z0 + 0.07 + pack_h * 0.5 + i * (pack_h + 0.09)
-        mb.add_box((bay_x, bay_y_front - 0.06, pz - pack_h * 0.5 - 0.015), (bay_w - 0.06, 0.14, 0.025), mats["metal_silver"])
+        mb.add_box((bay_x, bay_y_front - 0.095, pz - pack_h * 0.5 - 0.0145), (bay_w - 0.06, 0.135, 0.025), mats["metal_silver"])
         add_battery_pack_unit(
             mb,
             mats,
             bay_x,
-            bay_y_front - 0.06,
+            bay_y_front - 0.090,
             pz,
-            w=bay_w - 0.14,
-            d=0.14,
+            w=bay_w - 0.16,
+            d=0.10,
             h=pack_h,
             soc_level=soc_pattern[i],
             front_sign_y=-1.0,
         )
 
-    # Tinted polycarbonate glazing door sheet right in front of the packs
-    mb.add_box((bay_x, bay_y_front - 0.175, bay_zc), (bay_w, 0.018, bay_h), mats["bay_glass"])
+    # Tinted polycarbonate glazing door sheet with clean 23mm air gap in front of pack LEDs
+    mb.add_box((bay_x, bay_y_front - 0.200, bay_zc), (bay_w, 0.018, bay_h), mats["bay_glass"])
 
     # Back-side wrap-around SoC status strips so station reads electric/charging from 360 degrees!
     for i, mkey in enumerate(("emerald_emissive", "emerald_emissive", "cyan_emissive")):
@@ -650,7 +687,7 @@ def build_battery_swap_cabinet(
         rx = 0.68
         # Telemetry screen frame & cyan screen
         mb.add_box((rx, bay_y_front - 0.025, z_body + 1.56), (0.72, 0.04, 0.50), mats["metal_dark"])
-        mb.add_box((rx, bay_y_front - 0.048, z_body + 1.56), (0.60, 0.02, 0.38), mats["cyan_emissive"])
+        mb.add_box((rx, bay_y_front - 0.055, z_body + 1.56), (0.60, 0.024, 0.38), mats["cyan_emissive"])
         # Three chunky vertical charge-bank status bars
         for i, mk in enumerate(("emerald_emissive", "cyan_emissive", "amber_emissive")):
             mb.add_box((rx - 0.20 + i * 0.20, bay_y_front - 0.032, z_body + 1.02), (0.11, 0.024, 0.32), mats[mk])
@@ -671,7 +708,7 @@ def build_battery_swap_cabinet(
             mb.add_box((tx, bay_y_front - 0.025, dz), (0.40, 0.03, 0.17), mats["slate_panel"], bevel=0.008)
             mb.add_box((tx, bay_y_front - 0.045, dz + 0.03), (0.24, 0.02, 0.03), mats["amber_safety"])
         mb.add_box((tx, bay_y_front - 0.025, z_body + 1.48), (0.38, 0.03, 0.28), mats["metal_dark"])
-        mb.add_box((tx, bay_y_front - 0.042, z_body + 1.48), (0.30, 0.018, 0.20), mats["cyan_emissive"])
+        mb.add_box((tx, bay_y_front - 0.050, z_body + 1.48), (0.30, 0.022, 0.20), mats["cyan_emissive"])
 
     # Beacon mounting mast pole (static pedestal on cabinet roof)
     mast_x = bay_x if with_rectifier else 0.0
@@ -714,15 +751,16 @@ def build_battery_swap_cabinet(
     p2 = (-0.18 * s_arm, -0.48 * s_arm, 0.06 * s_arm)
     mb_a.add_tube(p1, p2, 0.030 * s_arm, mats["arm_aluminum"], segments=10)
     # Compact magnetic battery gripper claw + glowing emerald alignment LED
+    # Jaws extend strictly forward of claw body (-0.09..-0.18 * s_arm) to eliminate side overlap.
     mb_a.add_box(p2, (0.14 * s_arm, 0.18 * s_arm, 0.07 * s_arm), mats["metal_dark"], bevel=0.008)
-    for gx in (-0.055 * s_arm, 0.055 * s_arm):
-        mb_a.add_box((p2[0] + gx, p2[1] - 0.09 * s_arm, p2[2]), (0.028 * s_arm, 0.10 * s_arm, 0.05 * s_arm), mats["amber_safety"])
+    for gx in (-0.048 * s_arm, 0.048 * s_arm):
+        mb_a.add_box((p2[0] + gx, p2[1] - 0.135 * s_arm, p2[2]), (0.028 * s_arm, 0.09 * s_arm, 0.05 * s_arm), mats["amber_safety"])
     mb_a.add_box((p2[0], p2[1] - 0.04 * s_arm, p2[2] + 0.042 * s_arm), (0.08 * s_arm, 0.06 * s_arm, 0.018 * s_arm), mats["emerald_emissive"])
     objs.append(mb_a.finalize())
 
-    # 4. Separate animatable CHARGE-PROGRESS INDICATOR BAR (mounted proud on front bezel so clearly visible!)
+    # 4. Separate animatable CHARGE-PROGRESS INDICATOR BAR (mounted proud of frame mullion & glazing)
     bar_lx = bay_x - bay_w * 0.5 - 0.075
-    bar_origin = to_world(bar_lx, bay_y_front - 0.165, bay_z0 + 0.16)
+    bar_origin = to_world(bar_lx, bay_y_front - 0.225, bay_z0 + 0.16)
     mb_p = LocalMeshBuilder(f"{name}_soc_bar", col, origin=bar_origin, rot_z=yaw)
     mb_p.add_box((0.0, 0.0, 0.0), (0.048, 0.048, 0.22 * s_arm + 0.08), mats["charge_pulse_emerald"])
     objs.append(mb_p.finalize())
@@ -754,13 +792,13 @@ def build_hangar_fast_charge_banks(
         for i, soc in enumerate((4, 4, 3, 2)):
             pz = z0 + 0.44 + i * 0.43
             mb.add_box((x_back - depth - 0.01, yc, pz), (0.08, width - 0.18, pack_h), mats["battery_pack_body"], bevel=0.01)
-            mb.add_box((x_back - depth - 0.052, yc - width * 0.18, pz + 0.04), (0.02, width * 0.28, 0.06), mats["amber_safety"])
+            mb.add_box((x_back - depth - 0.065, yc - width * 0.18, pz + 0.04), (0.03, width * 0.28, 0.06), mats["amber_safety"])
             for s in range(4):
                 sy = yc + width * 0.05 + s * (width * 0.085)
                 smat = mats["emerald_emissive"] if s < soc else mats["metal_dark"]
                 if soc == 2 and s < soc:
                     smat = mats["cyan_emissive"]
-                mb.add_box((x_back - depth - 0.054, sy, pz - 0.01), (0.018, width * 0.062, pack_h * 0.46), smat)
+                mb.add_box((x_back - depth - 0.065, sy, pz - 0.01), (0.03, width * 0.062, pack_h * 0.46), smat)
         # Vertical armored power conduit rising into roof fascia
         mb.add_box((x_back - 0.08, yc, z0 + h + 0.95), (0.10, 0.10, 1.90), mats["conduit_cable"])
 
@@ -782,8 +820,8 @@ def build_hangar_fast_charge_banks(
     for col_x in (7.12, 8.68):
         for i, soc in enumerate((4, 4, 3, 2)):
             pz = z_apron + 0.66 + i * 0.41
-            add_battery_pack_unit(mb, mats, col_x, yc_wall - 0.36, pz, w=1.22, d=0.14, h=0.25, soc_level=soc, front_sign_y=-1.0)
-    mb.add_box((7.90, yc_wall - 0.43, z_apron + 1.44), (2.92, 0.018, 1.72), mats["bay_glass"])
+            add_battery_pack_unit(mb, mats, col_x, yc_wall - 0.43, pz, w=1.22, d=0.10, h=0.25, soc_level=soc, front_sign_y=-1.0)
+    mb.add_box((7.90, yc_wall - 0.545, z_apron + 1.44), (2.92, 0.018, 1.72), mats["bay_glass"])
 
     objs.append(mb.finalize())
 

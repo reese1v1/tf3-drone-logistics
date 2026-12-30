@@ -138,22 +138,16 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 	taxiLane.transf = transf.identity()
 	table.insert(stationSubconstruction.laneLists, taxiLane)
 
-	-- 5. Two separate HELICOPTER laneLists matching vanilla heliport.script.lua & Stage 1/2 working hub
-	local l1Curve = {
+	-- 5. Single continuous HELICOPTER laneList matching drone_hub.script.lua & drone_dropoff.script.lua
+	--    and vanilla ap_terminal_heli.module.lua (keeps all 3 station scripts 100% consistent)
+	local padLaneCurve = {
 		{ { 0.0, PAD_CENTER_Y - PAD_LANE_HALF, 0.0 }, { 0.0, PAD_CENTER_Y - PAD_LANE_HALF, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 } },
-	}
-	local l2Curve = {
 		{ { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y, 0.0 }, { 0.0, PAD_CENTER_Y + PAD_LANE_HALF, 0.0 }, { 0.0, PAD_CENTER_Y + PAD_LANE_HALF, 0.0 } },
 	}
-	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 100, 8, false)
-	l1.transf = tf
-	table.insert(stationSubconstruction.laneLists, l1)
-	local l1Idx = #stationSubconstruction.laneLists - 1
-
-	local l2 = laneutil.createLane(l2Curve, { "HELICOPTER" }, 100, 8, false)
-	l2.transf = tf
-	table.insert(stationSubconstruction.laneLists, l2)
-	local l2Idx = #stationSubconstruction.laneLists - 1
+	local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 100, 8, false)
+	padLane.transf = tf
+	table.insert(stationSubconstruction.laneLists, padLane)
+	local padLaneIdx = #stationSubconstruction.laneLists - 1
 
 	-- 6. Terminal & LANDING/TAKEOFF runways
 	table.insert(station.terminals, {
@@ -165,7 +159,7 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 		passengersUnload = false,
 		personEdges = { { padPersonLaneIdx, 0 } },
 		personNodes = { { padPersonLaneIdx, 0 } },
-		vehicleNode = { l2Idx, 0 },
+		vehicleNode = { padLaneIdx, 1 },
 		transportModes = { "HELICOPTER" },
 		capacity = terminalCapacity,
 		-- Prevent TF3 line_manager_panel.tl:251 crash on cargo-only terminals (getCargoClassId(nil))
@@ -174,7 +168,7 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 				cargoTypeSet = {
 					cargoClassesIncluded = { "UNIVERSAL" },
 				},
-				loadSpeedModifier = 1.5,
+				loadSpeedModifier = 3.0,
 				length = 24.0,
 			},
 		},
@@ -182,13 +176,13 @@ local function updateFn(captureParams, result, transform, tag, slotId, _addModel
 
 	table.insert(stationSubconstruction.runways, {
 		type = "LANDING",
-		node = { l1Idx, 0 },
-		edges = { { l1Idx, 0 } },
+		node = { padLaneIdx, 0 },
+		edges = { { padLaneIdx, 0 } },
 	})
 	table.insert(stationSubconstruction.runways, {
 		type = "TAKEOFF",
-		node = { l2Idx, 1 },
-		edges = { { l1Idx, 0 }, { l2Idx, 0 } },
+		node = { padLaneIdx, 3 },
+		edges = { { padLaneIdx, 1 } },
 	})
 end
 

@@ -677,27 +677,47 @@ def add_safety_box(
     corner_ticks: bool = True,
 ) -> None:
     hw, hd = w * 0.5, d * 0.5
-    # 4 perimeter amber frame lines
-    mb.add_box_bounds(cx - hw, cx + hw, cy - hd, cy - hd + line_w, z0, z1, mat_amber)
-    mb.add_box_bounds(cx - hw, cx + hw, cy + hd - line_w, cy + hd, z0, z1, mat_amber)
-    mb.add_box_bounds(cx - hw, cx - hw + line_w, cy - hd + line_w, cy + hd - line_w, z0, z1, mat_amber)
-    mb.add_box_bounds(cx + hw - line_w, cx + hw, cy - hd + line_w, cy + hd - line_w, z0, z1, mat_amber)
+    if not (corner_ticks and mat_dark is not None):
+        # 4 perimeter amber frame lines (no corner hazard ticks)
+        mb.add_box_bounds(cx - hw, cx + hw, cy - hd, cy - hd + line_w, z0, z1, mat_amber)
+        mb.add_box_bounds(cx - hw, cx + hw, cy + hd - line_w, cy + hd, z0, z1, mat_amber)
+        mb.add_box_bounds(cx - hw, cx - hw + line_w, cy - hd + line_w, cy + hd - line_w, z0, z1, mat_amber)
+        mb.add_box_bounds(cx + hw - line_w, cx + hw, cy - hd + line_w, cy + hd - line_w, z0, z1, mat_amber)
+        return
 
-    if corner_ticks and mat_dark is not None:
-        # High-visibility black/amber hazard stripe accents at corners
-        seg_len = min(w, d) * 0.08
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                for k in range(3):
-                    off = (0.35 + k * 0.9) * seg_len * 0.55
-                    # Along X
-                    x_mid = cx + sx * (hw - line_w * 1.2 - off)
-                    y_mid = cy + sy * (hd - line_w * 0.5)
-                    mb.add_box((x_mid, y_mid, (z0 + z1) * 0.5 + 0.001), (seg_len * 0.28, line_w * 1.02, z1 - z0), mat_dark)
-                    # Along Y
-                    x_mid2 = cx + sx * (hw - line_w * 0.5)
-                    y_mid2 = cy + sy * (hd - line_w * 1.2 - off)
-                    mb.add_box((x_mid2, y_mid2, (z0 + z1) * 0.5 + 0.001), (line_w * 1.02, seg_len * 0.28, z1 - z0), mat_dark)
+    # Split each perimeter bar cleanly around the dark corner ticks so amber and dark
+    # share ZERO overlapping XY area (eliminating sub-millimeter z-fighting).
+    seg_len = min(w, d) * 0.08
+    half_tick = seg_len * 0.14
+
+    def emit_segmented_span(lo: float, hi: float, center_val: float, half_extent: float):
+        ticks: List[Tuple[float, float]] = []
+        for s in (-1, 1):
+            for k in range(3):
+                off = (0.35 + k * 0.9) * seg_len * 0.55
+                mid = center_val + s * (half_extent - line_w * 1.2 - off)
+                t0 = max(lo, mid - half_tick)
+                t1 = min(hi, mid + half_tick)
+                if t1 - t0 > 1e-4:
+                    ticks.append((t0, t1))
+        ticks.sort()
+        cursor = lo
+        for t0, t1 in ticks:
+            if t0 > cursor + 1e-4:
+                yield cursor, t0, mat_amber
+            yield t0, t1, mat_dark
+            cursor = max(cursor, t1)
+        if hi > cursor + 1e-4:
+            yield cursor, hi, mat_amber
+
+    # South & North horizontal bars (full X width)
+    for y0, y1 in ((cy - hd, cy - hd + line_w), (cy + hd - line_w, cy + hd)):
+        for x0, x1, mat in emit_segmented_span(cx - hw, cx + hw, cx, hw):
+            mb.add_box_bounds(x0, x1, y0, y1, z0, z1, mat)
+    # West & East vertical bars (tucked strictly between South & North bars)
+    for x0, x1 in ((cx - hw, cx - hw + line_w), (cx + hw - line_w, cx + hw)):
+        for y0, y1, mat in emit_segmented_span(cy - hd + line_w, cy + hd - line_w, cy, hd):
+            mb.add_box_bounds(x0, x1, y0, y1, z0, z1, mat)
 
 
 def add_landing_pad(
@@ -724,7 +744,7 @@ def add_landing_pad(
         safety_box_size,
         safety_box_size,
         z_apron,
-        z_apron + 0.012,
+        z_apron + 0.020,
         line_w=line_w,
         mat_amber=mats["amber_paint_flat"],
         mat_dark=mats["asphalt_dark"],
@@ -757,7 +777,7 @@ def add_landing_pad(
         inner_r=pad_radius - 0.42,
         outer_r=pad_radius - 0.24,
         z0=z_top,
-        z1=z_top + 0.018,
+        z1=z_top + 0.028,
         mat=mats["cyan_emissive"],
         segments=48,
     )
@@ -771,7 +791,7 @@ def add_landing_pad(
             inner_r=pad_radius * 0.62,
             outer_r=pad_radius * 0.69,
             z0=z_top,
-            z1=z_top + 0.014,
+            z1=z_top + 0.024,
             mat=mats["white_mark"],
             segments=6,
             start_angle=a0,
@@ -787,12 +807,12 @@ def add_landing_pad(
         height=d_height,
         stroke=d_stroke,
         z0=z_top,
-        z1=z_top + 0.020,
+        z1=z_top + 0.028,
         mat=mats["white_mark"],
         arc_segments=24,
     )
     # Cyan accent underline bar inside pad facing -Y (clear gap below 'D')
-    mb.add_box((cx, cy - pad_radius * 0.56, z_top + 0.010), (pad_radius * 0.44, max(0.11, pad_radius * 0.028), 0.018), mats["cyan_paint"])
+    mb.add_box((cx, cy - pad_radius * 0.56, z_top + 0.013), (pad_radius * 0.44, max(0.11, pad_radius * 0.028), 0.026), mats["cyan_paint"])
 
     # Perimeter recessed LED puck housings evenly spaced around outer skirt rim
     puck_r = pad_radius - 0.08
@@ -809,7 +829,7 @@ def add_landing_pad(
     for sx, sy, rot in ((0, -1, 0), (0, 1, 0), (-1, 0, math.pi * 0.5), (1, 0, math.pi * 0.5)):
         tx = cx + sx * (pad_radius + 0.55)
         ty = cy + sy * (pad_radius + 0.55)
-        mb.add_box((tx, ty, z_apron + 0.008), (0.85, 0.22, 0.014), mats["amber_paint_flat"], rot_euler=(0, 0, rot))
+        mb.add_box((tx, ty, z_apron + 0.010), (0.85, 0.22, 0.020), mats["amber_paint_flat"], rot_euler=(0, 0, rot))
 
 
 def add_light_pole(
@@ -866,8 +886,8 @@ def add_bollard(
 ) -> None:
     mb.add_cylinder((x, y, z_base + 0.03), 0.13, 0.13, 0.06, mats["metal_dark"], segments=12, smooth=False)
     mb.add_cylinder((x, y, z_base + height * 0.5), 0.085, 0.085, height, mats["slate_frame"], segments=12, smooth=True)
-    mb.add_cylinder((x, y, z_base + height - 0.16), 0.090, 0.090, 0.14, mats["amber_safety"], segments=12, smooth=True)
-    mb.add_cylinder((x, y, z_base + height + 0.015), 0.085, 0.05, 0.05, mats["metal_dark"], segments=12, smooth=True)
+    mb.add_cylinder((x, y, z_base + height - 0.16), 0.100, 0.100, 0.14, mats["amber_safety"], segments=12, smooth=True)
+    mb.add_cylinder((x, y, z_base + height + 0.015), 0.100, 0.055, 0.05, mats["metal_dark"], segments=12, smooth=True)
 
 
 def add_guardrail_run(
@@ -933,11 +953,11 @@ def add_pallet_and_crate(
         cw = crate_w if k == 0 else crate_w * 0.90
         cd = crate_d if k == 0 else crate_d * 0.90
         mb.add_box(local(0.0, 0.0, z + ch * 0.5), (cw, cd, ch), cmat, rot_euler=(0, 0, yaw), bevel=0.025)
-        # Strapping bands
+        # Strapping bands (clearly proud of crate faces across all Z/XY scales)
         for ly in (-cd * 0.28, cd * 0.28):
-            mb.add_box(local(0.0, ly, z + ch * 0.5), (cw + 0.02, 0.035, ch + 0.015), mats["metal_dark"], rot_euler=(0, 0, yaw))
+            mb.add_box(local(0.0, ly, z + ch * 0.5), (cw + 0.04, 0.04, ch + 0.03), mats["metal_dark"], rot_euler=(0, 0, yaw))
         # Shipping label accent
-        mb.add_box(local(cw * 0.5 + 0.008, cd * 0.18, z + ch * 0.65), (0.012, 0.18, 0.14), mats["white_mark"], rot_euler=(0, 0, yaw))
+        mb.add_box(local(cw * 0.5 + 0.012, cd * 0.18, z + ch * 0.65), (0.024, 0.18, 0.14), mats["white_mark"], rot_euler=(0, 0, yaw))
         z += ch
 
 
@@ -967,7 +987,7 @@ def add_charging_pedestal(
     # Front cyan status screen & charge bars
     x_cab = -0.18 if with_tool_chest else 0.0
     mb.add_box(local(x_cab, -0.29, z + 1.38), (0.48, 0.03, 0.36), mats["metal_dark"], rot_euler=(0, 0, yaw))
-    mb.add_box(local(x_cab, -0.305, z + 1.38), (0.40, 0.02, 0.28), mats["cyan_soft_emissive"], rot_euler=(0, 0, yaw))
+    mb.add_box(local(x_cab, -0.315, z + 1.38), (0.40, 0.03, 0.28), mats["cyan_soft_emissive"], rot_euler=(0, 0, yaw))
     # 3 vertical charge indicators
     for i, mkey in enumerate(("green_emissive", "cyan_emissive", "amber_emissive")):
         mb.add_box(local(x_cab - 0.12 + i * 0.12, -0.295, z + 1.02), (0.06, 0.02, 0.18), mats[mkey], rot_euler=(0, 0, yaw))
@@ -989,7 +1009,7 @@ def add_charging_pedestal(
         for d in range(4):
             dz = z + 0.19 + d * 0.19
             mb.add_box(local(tx, -0.215, dz), (0.40, 0.02, 0.13), mats["metal_dark"], rot_euler=(0, 0, yaw))
-            mb.add_box(local(tx, -0.23, dz + 0.03), (0.26, 0.02, 0.025), mats["amber_safety"], rot_euler=(0, 0, yaw))
+            mb.add_box(local(tx, -0.240, dz + 0.03), (0.26, 0.025, 0.025), mats["amber_safety"], rot_euler=(0, 0, yaw))
         # Castors
         for lx in (tx - 0.16, tx + 0.16):
             for ly in (-0.14, 0.14):
@@ -1052,25 +1072,26 @@ def build_drone_hub(mats: Dict[str, bpy.types.Material]) -> Tuple[bpy.types.Obje
     z_apron = 0.08
 
     # 1. Concrete apron, expansion joints, road curb & guardrails
+    # Frame concrete slab strictly inside curbs & shoulder asphalt so ZERO outer vertical faces overlap.
     apron = MeshBuilder("hub_apron", col, root)
-    apron.add_box_bounds(-19.0, 19.0, -16.0, 16.0, 0.0, z_apron, mats["concrete_light"], bevel=0.025)
-    # Dark outer curb border (Z=0.0 bottom flush)
     curb_w = 0.35
-    apron.add_box_bounds(-19.0, 19.0, 16.0 - curb_w, 16.0, 0.0, z_apron + 0.07, mats["concrete_curb"])
+    apron.add_box_bounds(-19.0 + curb_w, 19.0 - curb_w, -13.9, 16.0 - curb_w, 0.0, z_apron, mats["concrete_light"])
+    # Dark outer curb border (non-overlapping corners, Z=0.0 bottom flush)
+    apron.add_box_bounds(-19.0 + curb_w, 19.0 - curb_w, 16.0 - curb_w, 16.0, 0.0, z_apron + 0.07, mats["concrete_curb"])
     apron.add_box_bounds(-19.0, -19.0 + curb_w, -16.0, 16.0, 0.0, z_apron + 0.07, mats["concrete_curb"])
     apron.add_box_bounds(19.0 - curb_w, 19.0, -16.0, 16.0, 0.0, z_apron + 0.07, mats["concrete_curb"])
-    # Subtle expansion joint strips across concrete deck
+    # Subtle expansion joint strips across concrete deck (inset 1cm inside slab edges to avoid curb end-cap overlap)
     for jx in range(-15, 19, 4):
-        apron.add_box((float(jx), 0.0, z_apron + 0.003), (0.04, 31.4, 0.006), mats["joint_groove"])
+        apron.add_box_bounds(float(jx) - 0.02, float(jx) + 0.02, -13.9 + 0.01, 16.0 - curb_w - 0.01, z_apron - 0.002, z_apron + 0.010, mats["joint_groove"])
     for jy in range(-12, 16, 4):
-        apron.add_box((0.0, float(jy), z_apron + 0.003), (37.4, 0.04, 0.006), mats["joint_groove"])
+        apron.add_box_bounds(-19.0 + curb_w + 0.01, 19.0 - curb_w - 0.01, float(jy) - 0.02, float(jy) + 0.02, z_apron - 0.002, z_apron + 0.010, mats["joint_groove"])
 
-    # Roadway shoulder asphalt strip along -Y edge
-    apron.add_box_bounds(-18.65, 18.65, -16.0, -13.9, z_apron - 0.005, z_apron + 0.015, mats["asphalt_pad"])
-    # White roadside edge stripe & dashed driveway entry markings
-    apron.add_box_bounds(-18.2, 18.2, -14.08, -13.92, z_apron + 0.012, z_apron + 0.020, mats["white_mark"])
+    # Roadway shoulder asphalt strip along -Y edge (full height from Z=0.0 to avoid vertical seam overlap)
+    apron.add_box_bounds(-19.0 + curb_w, 19.0 - curb_w, -16.0, -13.9, 0.0, z_apron + 0.015, mats["asphalt_pad"])
+    # White roadside edge stripe & dashed driveway entry markings (clearly raised above asphalt)
+    apron.add_box_bounds(-18.2, 18.2, -14.08, -13.92, z_apron + 0.010, z_apron + 0.028, mats["white_mark"])
     for sx in range(-6, 8, 2):
-        apron.add_box((float(sx), -14.95, z_apron + 0.017), (0.95, 0.24, 0.010), mats["amber_paint_flat"])
+        apron.add_box((float(sx), -14.95, z_apron + 0.019), (0.95, 0.24, 0.018), mats["amber_paint_flat"])
 
     # Apron guardrails around perimeter gaps
     add_guardrail_run(apron, mats, (-18.4, 15.2), (-1.0, 15.2), z_apron + 0.06)
@@ -1080,14 +1101,13 @@ def build_drone_hub(mats: Dict[str, bpy.types.Material]) -> Tuple[bpy.types.Obje
     add_guardrail_run(apron, mats, (11.5, -13.4), (18.4, -13.4), z_apron + 0.06)
 
     # Taxiway guiding line from landing pad (-3.5, +1.0) into hangar doors (+1.6, +1.0) with splits to both bays
-    apron.add_box_bounds(-3.3, -0.3, 0.88, 1.12, z_apron, z_apron + 0.014, mats["amber_paint_flat"])
-    # Fork branches to bay 1 (y=-1.4? No, bays at y=+2.4 and y=+8.4? Let's place hangar doors centered at y=+2.4 and y=+8.4)
-    # Main hangar is X:[1.8..17.2], Y:[-1.8..13.6], center Y=5.9
-    apron.add_box_bounds(-0.3, 0.1, 1.0, 8.6, z_apron, z_apron + 0.014, mats["amber_paint_flat"])
-    apron.add_box_bounds(-0.3, 1.9, 2.88, 3.12, z_apron, z_apron + 0.014, mats["amber_paint_flat"])
-    apron.add_box_bounds(-0.3, 1.9, 8.48, 8.72, z_apron, z_apron + 0.014, mats["amber_paint_flat"])
+    # (non-overlapping T-junctions, cleanly raised above apron)
+    apron.add_box_bounds(-3.3, -0.3, 0.88, 1.12, z_apron, z_apron + 0.020, mats["amber_paint_flat"])
+    apron.add_box_bounds(-0.3, 0.1, 0.88, 8.72, z_apron, z_apron + 0.020, mats["amber_paint_flat"])
+    apron.add_box_bounds(0.1, 1.9, 2.88, 3.12, z_apron, z_apron + 0.020, mats["amber_paint_flat"])
+    apron.add_box_bounds(0.1, 1.9, 8.48, 8.72, z_apron, z_apron + 0.020, mats["amber_paint_flat"])
     for cy_led in (1.0, 3.0, 5.8, 8.6):
-        apron.add_box((-0.6, cy_led, z_apron + 0.018), (0.28, 0.28, 0.025), mats["cyan_emissive"])
+        apron.add_box((-0.6, cy_led, z_apron + 0.022), (0.28, 0.28, 0.032), mats["cyan_emissive"])
     apron.finalize()
 
     # 2. Primary Landing Pad (West half, centered at (-9.0, +1.0))
@@ -1133,52 +1153,58 @@ def build_drone_hub(mats: Dict[str, bpy.types.Material]) -> Tuple[bpy.types.Obje
     # Double Roller Shutter Doors on -X wall (facing landing pad!)
     for dy_c in (3.0, 8.6):
         dw, dh = 4.6, 4.15
-        # Perimeter frame jambs + lintel (separate strips so slatted door stays clearly visible)
-        hangar.add_box((hx0 - 0.12, dy_c - dw * 0.5 - 0.12, z_apron + dh * 0.5 + 0.06), (0.24, 0.24, dh + 0.14), mats["metal_dark"])
-        hangar.add_box((hx0 - 0.12, dy_c + dw * 0.5 + 0.12, z_apron + dh * 0.5 + 0.06), (0.24, 0.24, dh + 0.14), mats["metal_dark"])
-        hangar.add_box((hx0 - 0.12, dy_c, z_apron + dh + 0.14), (0.24, dw + 0.48, 0.22), mats["metal_dark"])
-        # Dark recessed backplane behind slats
-        hangar.add_box((hx0 - 0.03, dy_c, z_apron + dh * 0.5 + 0.05), (0.06, dw + 0.04, dh + 0.05), mats["asphalt_dark"])
-        # Horizontal slatted roller door segments (clearly proud of backplane)
+        # Perimeter frame jambs + lintel (back embedded 2cm into shell, front proud of slats)
+        hangar.add_box((hx0 - 0.11, dy_c - dw * 0.5 - 0.12, z_apron + dh * 0.5 + 0.06), (0.26, 0.24, dh + 0.14), mats["metal_dark"])
+        hangar.add_box((hx0 - 0.11, dy_c + dw * 0.5 + 0.12, z_apron + dh * 0.5 + 0.06), (0.26, 0.24, dh + 0.14), mats["metal_dark"])
+        hangar.add_box((hx0 - 0.11, dy_c, z_apron + dh + 0.14), (0.26, dw + 0.48, 0.22), mats["metal_dark"])
+        # Dark recessed backplane behind slats (starts cleanly above 0.28m plinth to avoid coplanar overlap)
+        hangar.add_box((hx0 - 0.10, dy_c, z_apron + 0.5 * (0.28 + dh + 0.075)), (0.04, dw + 0.04, dh + 0.075 - 0.28), mats["asphalt_dark"])
+        # Horizontal slatted roller door segments (2cm proud of backplane)
         slat_n = 11
         slat_h = dh / slat_n
         for s in range(slat_n):
             sz = z_apron + 0.10 + s * slat_h + slat_h * 0.5
             mat_s = mats["metal_light"] if s % 2 == 0 else mats["metal_silver"]
-            hangar.add_box((hx0 - 0.10, dy_c, sz), (0.07, dw, slat_h * 0.80), mat_s)
+            hangar.add_box((hx0 - 0.165, dy_c, sz), (0.05, dw, slat_h * 0.80), mat_s)
         # Bottom amber safety bumper bar
-        hangar.add_box((hx0 - 0.15, dy_c, z_apron + 0.22), (0.12, dw + 0.10, 0.24), mats["amber_safety"])
-        # Door header cyan LED strip & bay hood
-        hangar.add_box((hx0 - 0.20, dy_c, z_apron + dh + 0.36), (0.26, dw + 0.56, 0.16), mats["slate_frame"])
-        hangar.add_box((hx0 - 0.34, dy_c, z_apron + dh + 0.36), (0.03, dw * 0.72, 0.07), mats["cyan_emissive"])
+        hangar.add_box((hx0 - 0.21, dy_c, z_apron + 0.22), (0.10, dw + 0.10, 0.24), mats["amber_safety"])
+        # Door header cyan LED strip & bay hood (back embedded into shell, clear of bollards)
+        hangar.add_box((hx0 - 0.155, dy_c, z_apron + dh + 0.36), (0.35, dw + 0.56, 0.16), mats["slate_frame"])
+        hangar.add_box((hx0 - 0.345, dy_c, z_apron + dh + 0.36), (0.03, dw * 0.72, 0.07), mats["cyan_emissive"])
         # Side bollards protecting jambs
         add_bollard(hangar, mats, hx0 - 0.55, dy_c - dw * 0.54, z_apron, height=0.95)
         add_bollard(hangar, mats, hx0 - 0.55, dy_c + dw * 0.54, z_apron, height=0.95)
 
     # Secondary Cargo Bay Roller Door on -Y wall (linking to covered staging canopy)
-    hangar.add_box((12.4 - 2.02, hy0 - 0.11, z_apron + 1.82), (0.22, 0.22, 3.65), mats["metal_dark"])
-    hangar.add_box((12.4 + 2.02, hy0 - 0.11, z_apron + 1.82), (0.22, 0.22, 3.65), mats["metal_dark"])
-    hangar.add_box((12.4, hy0 - 0.11, z_apron + 3.66), (4.26, 0.22, 0.20), mats["metal_dark"])
-    hangar.add_box((12.4, hy0 - 0.03, z_apron + 1.80), (3.88, 0.06, 3.56), mats["asphalt_dark"])
+    hangar.add_box((12.4 - 2.02, hy0 - 0.11, z_apron + 1.82), (0.22, 0.26, 3.65), mats["metal_dark"])
+    hangar.add_box((12.4 + 2.02, hy0 - 0.11, z_apron + 1.82), (0.22, 0.26, 3.65), mats["metal_dark"])
+    hangar.add_box((12.4, hy0 - 0.11, z_apron + 3.66), (4.26, 0.26, 0.20), mats["metal_dark"])
+    # Backplane 2cm proud of wainscot (y=hy0-0.06) and starting cleanly above 0.28m plinth
+    hangar.add_box((12.4, hy0 - 0.10, z_apron + 1.93), (3.88, 0.04, 3.30), mats["asphalt_dark"])
     for s in range(9):
         sz = z_apron + 0.12 + s * 0.38 + 0.19
-        hangar.add_box((12.4, hy0 - 0.10, sz), (3.82, 0.07, 0.30), mats["metal_light"] if s % 2 == 0 else mats["metal_silver"])
-    hangar.add_box((12.4, hy0 - 0.14, z_apron + 0.22), (3.90, 0.12, 0.22), mats["amber_safety"])
-    hangar.add_box((12.4, hy0 - 0.20, z_apron + 3.80), (4.30, 0.22, 0.12), mats["cyan_emissive"])
+        hangar.add_box((12.4, hy0 - 0.165, sz), (3.82, 0.05, 0.30), mats["metal_light"] if s % 2 == 0 else mats["metal_silver"])
+    hangar.add_box((12.4, hy0 - 0.21, z_apron + 0.22), (3.90, 0.10, 0.22), mats["amber_safety"])
+    hangar.add_box((12.4, hy0 - 0.18, z_apron + 3.83), (4.30, 0.28, 0.12), mats["cyan_emissive"])
 
-    # Personnel glazed entry door near SW corner of hangar
-    hangar.add_box((4.4, hy0 - 0.08, z_apron + 1.25), (1.45, 0.16, 2.45), mats["metal_dark"])
-    hangar.add_box((4.4, hy0 - 0.13, z_apron + 1.32), (1.12, 0.06, 2.15), mats["glass_window"])
+    # Personnel glazed entry door near SW corner of hangar (4-bar hollow frame with recessed glass)
+    pdx = 4.4
+    hangar.add_box((pdx - 0.64, hy0 - 0.11, z_apron + 1.25), (0.16, 0.22, 2.45), mats["metal_dark"])
+    hangar.add_box((pdx + 0.64, hy0 - 0.11, z_apron + 1.25), (0.16, 0.22, 2.45), mats["metal_dark"])
+    hangar.add_box((pdx, hy0 - 0.11, z_apron + 2.40), (1.12, 0.22, 0.16), mats["metal_dark"])
+    hangar.add_box((pdx, hy0 - 0.11, z_apron + 0.12), (1.12, 0.22, 0.20), mats["metal_dark"])
+    # Glass cleanly recessed 3cm behind outer frame face (hy0-0.22) and well proud of wainscot (hy0-0.06)
+    hangar.add_box((pdx, hy0 - 0.175, z_apron + 1.27), (1.12, 0.03, 2.10), mats["glass_window"])
     hangar.add_box((4.4, hy0 - 0.55, z_apron + 2.68), (2.2, 0.96, 0.12), mats["slate_frame"], bevel=0.02)
     hangar.add_box((4.4, hy0 - 1.00, z_apron + 2.63), (2.0, 0.04, 0.04), mats["cyan_emissive"])
 
-    # Clerestory ribbon windows along +Y and +X walls
+    # Clerestory ribbon windows along +Y and +X walls (glass 2.5cm proud of backing frame)
     hangar.add_box((hcx, hy1 + 0.08, z_apron + 5.15), (12.6, 0.12, 1.15), mats["metal_dark"])
-    hangar.add_box((hcx, hy1 + 0.12, z_apron + 5.15), (12.2, 0.05, 0.92), mats["glass_window"])
+    hangar.add_box((hcx, hy1 + 0.14, z_apron + 5.15), (12.2, 0.05, 0.92), mats["glass_window"])
     for mx in [hcx - 4.0, hcx - 2.0, hcx, hcx + 2.0, hcx + 4.0]:
-        hangar.add_box((mx, hy1 + 0.14, z_apron + 5.15), (0.12, 0.08, 1.05), mats["slate_frame"])
+        hangar.add_box((mx, hy1 + 0.16, z_apron + 5.15), (0.12, 0.08, 1.05), mats["slate_frame"])
     hangar.add_box((hx1 + 0.08, hcy, z_apron + 5.15), (0.12, 12.6, 1.15), mats["metal_dark"])
-    hangar.add_box((hx1 + 0.12, hcy, z_apron + 5.15), (0.05, 12.2, 0.92), mats["glass_window"])
+    hangar.add_box((hx1 + 0.14, hcy, z_apron + 5.15), (0.05, 12.2, 0.92), mats["glass_window"])
 
     # Cantilevered Architectural Brand Fascia + Cyan LED Accent Strips around Roofline
     hz_roof = hz_wall + 0.35
@@ -1192,11 +1218,11 @@ def build_drone_hub(mats: Dict[str, bpy.types.Material]) -> Tuple[bpy.types.Obje
     # Raised Drone-Wing Brand Fascia Sign above -X parapet facing pad & hero camera
     hangar.add_box_bounds(hx0 - 0.56, hx0 - 0.08, 3.0, 8.6, hz_roof + 0.28, hz_roof + 1.38, mats["slate_frame"], bevel=0.04)
     hangar.add_box_bounds(hx0 - 0.60, hx0 - 0.54, 3.18, 8.42, hz_roof + 1.18, hz_roof + 1.30, mats["cyan_emissive"])
-    # Geometric white emblem (stylized D + wing chevrons) on fascia
-    hangar.add_box((hx0 - 0.59, 5.8, hz_roof + 0.72), (0.04, 1.4, 0.55), mats["cyan_paint"])
-    hangar.add_box((hx0 - 0.61, 5.8, hz_roof + 0.72), (0.03, 0.78, 0.22), mats["white_mark"])
-    hangar.add_box((hx0 - 0.60, 4.1, hz_roof + 0.72), (0.04, 1.1, 0.14), mats["white_mark"], rot_euler=(0.25, 0, 0))
-    hangar.add_box((hx0 - 0.60, 7.5, hz_roof + 0.72), (0.04, 1.1, 0.14), mats["white_mark"], rot_euler=(-0.25, 0, 0))
+    # Geometric white emblem (stylized D + wing chevrons) on fascia (cleanly embedded & proud)
+    hangar.add_box_bounds(hx0 - 0.60, hx0 - 0.54, 5.1, 6.5, hz_roof + 0.445, hz_roof + 0.995, mats["cyan_paint"])
+    hangar.add_box_bounds(hx0 - 0.625, hx0 - 0.58, 5.41, 6.19, hz_roof + 0.61, hz_roof + 0.83, mats["white_mark"])
+    hangar.add_box((hx0 - 0.585, 4.1, hz_roof + 0.72), (0.07, 1.1, 0.14), mats["white_mark"], rot_euler=(0.25, 0, 0))
+    hangar.add_box((hx0 - 0.585, 7.5, hz_roof + 0.72), (0.07, 1.1, 0.14), mats["white_mark"], rot_euler=(-0.25, 0, 0))
 
     # Flat Standing-Seam Roof Deck + Parapet Lip
     hangar.add_box_bounds(hx0 + 0.15, hx1 - 0.15, hy0 + 0.15, hy1 - 0.15, hz_wall, hz_roof + 0.05, mats["asphalt_dark"])
@@ -1226,7 +1252,7 @@ def build_drone_hub(mats: Dict[str, bpy.types.Material]) -> Tuple[bpy.types.Obje
     cx0, cx1, cy0, cy1 = 1.8, 16.6, -12.6, -2.0
     cz_canopy = z_apron + 4.35
     # Hatched amber floor staging box
-    add_safety_box(cargo, 7.6, -7.2, 8.4, 7.8, z_apron, z_apron + 0.012, line_w=0.18, mat_amber=mats["amber_paint_flat"], mat_dark=mats["asphalt_dark"], corner_ticks=False)
+    add_safety_box(cargo, 7.6, -7.2, 8.4, 7.8, z_apron, z_apron + 0.020, line_w=0.18, mat_amber=mats["amber_paint_flat"], mat_dark=mats["asphalt_dark"], corner_ticks=False)
     # Steel canopy columns along south/outer perimeter
     for col_x in (2.4, 7.2, 12.0, 16.2):
         cargo.add_box((col_x, cy0 + 0.4, z_apron + 2.18), (0.28, 0.28, 4.35), mats["slate_frame"], bevel=0.02)
@@ -1349,19 +1375,21 @@ def build_drone_dropoff(mats: Dict[str, bpy.types.Material]) -> Tuple[bpy.types.
     z_apron = 0.06
 
     # 1. Exact 12m x 12m concrete slab (X:[-6..6], Y:[-6..6], bottom flush Z=0.0)
+    # Concrete slab sits strictly inside curbs & shoulder asphalt (zero outer coplanar overlap).
     apron = MeshBuilder("dropoff_apron", col, root)
-    apron.add_box_bounds(-6.0, 6.0, -6.0, 6.0, 0.0, z_apron, mats["concrete_light"], bevel=0.02)
-    # Dark curb trim on back & side edges
-    apron.add_box_bounds(-6.0, 6.0, 5.72, 6.0, 0.0, z_apron + 0.06, mats["concrete_curb"])
-    apron.add_box_bounds(-6.0, -5.72, -6.0, 6.0, 0.0, z_apron + 0.06, mats["concrete_curb"])
-    apron.add_box_bounds(5.72, 6.0, -6.0, 6.0, 0.0, z_apron + 0.06, mats["concrete_curb"])
-    # Joint seams
+    curb_w = 0.28
+    apron.add_box_bounds(-6.0 + curb_w, 6.0 - curb_w, -5.05, 6.0 - curb_w, 0.0, z_apron, mats["concrete_light"])
+    # Dark curb trim on back & side edges (non-overlapping corners)
+    apron.add_box_bounds(-6.0 + curb_w, 6.0 - curb_w, 6.0 - curb_w, 6.0, 0.0, z_apron + 0.06, mats["concrete_curb"])
+    apron.add_box_bounds(-6.0, -6.0 + curb_w, -6.0, 6.0, 0.0, z_apron + 0.06, mats["concrete_curb"])
+    apron.add_box_bounds(6.0 - curb_w, 6.0, -6.0, 6.0, 0.0, z_apron + 0.06, mats["concrete_curb"])
+    # Joint seams (inset 1cm inside slab edges to avoid curb/shoulder end-cap overlap)
     for j in (-3.0, 0.0, 3.0):
-        apron.add_box((j, 0.0, z_apron + 0.002), (0.03, 11.4, 0.004), mats["joint_groove"])
-        apron.add_box((0.0, j, z_apron + 0.002), (11.4, 0.03, 0.004), mats["joint_groove"])
+        apron.add_box_bounds(j - 0.015, j + 0.015, -5.05 + 0.01, 6.0 - curb_w - 0.01, z_apron - 0.002, z_apron + 0.012, mats["joint_groove"])
+        apron.add_box_bounds(-6.0 + curb_w + 0.01, 6.0 - curb_w - 0.01, j - 0.015, j + 0.015, z_apron - 0.002, z_apron + 0.012, mats["joint_groove"])
     # Roadside asphalt apron band & amber stop line at -Y
-    apron.add_box_bounds(-5.72, 5.72, -6.0, -5.05, z_apron - 0.004, z_apron + 0.010, mats["asphalt_pad"])
-    apron.add_box_bounds(-5.4, 5.4, -5.18, -5.04, z_apron + 0.008, z_apron + 0.014, mats["amber_paint_flat"])
+    apron.add_box_bounds(-6.0 + curb_w, 6.0 - curb_w, -6.0, -5.05, 0.0, z_apron + 0.012, mats["asphalt_pad"])
+    apron.add_box_bounds(-5.4, 5.4, -5.20, -5.06, z_apron + 0.008, z_apron + 0.026, mats["amber_paint_flat"])
     apron.finalize()
 
     # 2. Compact Circular Smart Landing Pad (centered slightly north at (0.0, +1.05))
@@ -1394,15 +1422,15 @@ def build_drone_dropoff(mats: Dict[str, bpy.types.Material]) -> Tuple[bpy.types.
     for cx_d in cols_x:
         for rz, rh in ((0.42, 0.56), (1.02, 0.52), (1.56, 0.44)):
             locker.add_box((cx_d, ly_center - 0.39, z_l + rz), (0.50, 0.03, rh), mats["metal_light"], bevel=0.01)
-            locker.add_box((cx_d + 0.18, ly_center - 0.41, z_l + rz), (0.04, 0.02, 0.10), mats["metal_dark"])
+            locker.add_box((cx_d + 0.18, ly_center - 0.420, z_l + rz), (0.04, 0.03, 0.10), mats["metal_dark"])
     # Central smart touchscreen kiosk facing -Y
     kx = -1.98
     locker.add_box((kx, ly_center - 0.40, z_l + 1.18), (0.56, 0.04, 0.68), mats["metal_dark"])
-    locker.add_box((kx, ly_center - 0.425, z_l + 1.24), (0.44, 0.02, 0.36), mats["cyan_emissive"])
-    locker.add_box((kx, ly_center - 0.425, z_l + 0.96), (0.36, 0.02, 0.08), mats["green_emissive"])
+    locker.add_box((kx, ly_center - 0.435, z_l + 1.24), (0.44, 0.03, 0.36), mats["cyan_emissive"])
+    locker.add_box((kx, ly_center - 0.435, z_l + 0.96), (0.36, 0.03, 0.08), mats["green_emissive"])
     # Side amber identification band & glowing top header
-    locker.add_box_bounds(lx0 - 0.01, lx1 + 0.01, ly_center - 0.41, ly_center + 0.41, z_l + 1.84, z_l + 1.98, mats["slate_frame"])
-    locker.add_box_bounds(lx0 + 0.08, lx1 - 0.08, ly_center - 0.42, ly_center - 0.38, z_l + 1.88, z_l + 1.95, mats["cyan_emissive"])
+    locker.add_box_bounds(lx0 - 0.02, lx1 + 0.02, ly_center - 0.41, ly_center + 0.41, z_l + 1.84, z_l + 1.98, mats["slate_frame"])
+    locker.add_box_bounds(lx0 + 0.08, lx1 - 0.08, ly_center - 0.44, ly_center - 0.38, z_l + 1.88, z_l + 1.95, mats["cyan_emissive"])
 
     # Cantilevered Translucent Polycarbonate Rain Canopy over the street side of the locker
     for sx in (lx0 + 0.15, lx1 - 0.15):
@@ -1443,18 +1471,24 @@ def build_drone_pad_module(mats: Dict[str, bpy.types.Material]) -> Tuple[bpy.typ
     z_apron = 0.08
 
     # 1. Exact 16m x 16m concrete modular slab (bottom flush Z=0.0)
+    # Concrete slab sits strictly inside curbs; curbs are split around connector brackets
+    # so ZERO outer vertical faces overlap while keeping exact [-8, +8] footprint.
     apron = MeshBuilder("pad_mod_apron", col, root)
-    apron.add_box_bounds(-8.0, 8.0, -8.0, 8.0, 0.0, z_apron, mats["concrete_light"], bevel=0.025)
-    # Dark modular frame edge skirts & bolt-on bracket tabs
-    apron.add_box_bounds(-8.0, 8.0, -8.0, -7.76, 0.0, z_apron + 0.05, mats["concrete_curb"])
-    apron.add_box_bounds(-8.0, 8.0, 7.76, 8.0, 0.0, z_apron + 0.05, mats["concrete_curb"])
-    apron.add_box_bounds(-8.0, -7.76, -8.0, 8.0, 0.0, z_apron + 0.05, mats["concrete_curb"])
-    apron.add_box_bounds(7.76, 8.0, -8.0, 8.0, 0.0, z_apron + 0.05, mats["concrete_curb"])
-    # Joint seams
+    curb_w = 0.24
+    apron.add_box_bounds(-8.0 + curb_w, 8.0 - curb_w, -8.0 + curb_w, 8.0 - curb_w, 0.0, z_apron, mats["concrete_light"])
+    # South & North curb segments (between bracket slots at x=-4.0 and x=+4.0)
+    for y0, y1 in ((-8.0, -8.0 + curb_w), (8.0 - curb_w, 8.0)):
+        for x0, x1 in ((-8.0 + curb_w, -4.42), (-3.58, 3.58), (4.42, 8.0 - curb_w)):
+            apron.add_box_bounds(x0, x1, y0, y1, 0.0, z_apron + 0.05, mats["concrete_curb"])
+    # West & East curb segments (between bracket slots at y=-4.0 and y=+4.0)
+    for x0, x1 in ((-8.0, -8.0 + curb_w), (8.0 - curb_w, 8.0)):
+        for y0, y1 in ((-8.0, -4.42), (-3.58, 3.58), (4.42, 8.0)):
+            apron.add_box_bounds(x0, x1, y0, y1, 0.0, z_apron + 0.05, mats["concrete_curb"])
+    # Joint seams (inset 1cm inside slab edges to avoid curb end-cap overlap)
     for j in (-4.0, 0.0, 4.0):
-        apron.add_box((j, 0.0, z_apron + 0.003), (0.035, 15.4, 0.005), mats["joint_groove"])
-        apron.add_box((0.0, j, z_apron + 0.003), (15.4, 0.035, 0.005), mats["joint_groove"])
-    # Steel alignment connector brackets strictly flush inside [-8, +8] and bottom Z=0.0
+        apron.add_box_bounds(j - 0.0175, j + 0.0175, -8.0 + curb_w + 0.01, 8.0 - curb_w - 0.01, z_apron - 0.002, z_apron + 0.013, mats["joint_groove"])
+        apron.add_box_bounds(-8.0 + curb_w + 0.01, 8.0 - curb_w - 0.01, j - 0.0175, j + 0.0175, z_apron - 0.002, z_apron + 0.013, mats["joint_groove"])
+    # Steel alignment connector brackets cleanly seated in curb gaps within [-8, +8] and bottom Z=0.0
     for pos in (-4.0, 4.0):
         apron.add_box_bounds(pos - 0.42, pos + 0.42, -8.0, -7.74, 0.0, z_apron + 0.065, mats["slate_frame"])
         apron.add_box_bounds(pos - 0.42, pos + 0.42, 7.74, 8.0, 0.0, z_apron + 0.065, mats["slate_frame"])
@@ -1462,8 +1496,8 @@ def build_drone_pad_module(mats: Dict[str, bpy.types.Material]) -> Tuple[bpy.typ
         apron.add_box_bounds(7.74, 8.0, pos - 0.42, pos + 0.42, 0.0, z_apron + 0.065, mats["slate_frame"])
     # Dashed taxiway stub along -Y indicating hub connection side
     for ty in (-7.4, -6.5):
-        apron.add_box((0.0, ty, z_apron + 0.008), (0.22, 0.52, 0.014), mats["amber_paint_flat"])
-    apron.add_box((0.0, -5.85, z_apron + 0.012), (0.26, 0.26, 0.02), mats["cyan_emissive"])
+        apron.add_box((0.0, ty, z_apron + 0.010), (0.22, 0.52, 0.020), mats["amber_paint_flat"])
+    apron.add_box((0.0, -5.85, z_apron + 0.015), (0.26, 0.26, 0.030), mats["cyan_emissive"])
     apron.finalize()
 
     # 2. Central Circular Landing Pad (exact unified style with drone_hub)

@@ -31,7 +31,27 @@ return {
 				},
 			},
 		},
+		map_normal = {
+			fragmentSamplers = {
+				normalTex = {
+					fileName = "tex/mat_coil_strip_standby_cyan_nrm.dds",
+					redGreen = true,
+					type = "TWOD",
+					wrapS = "REPEAT",
+					wrapT = "REPEAT",
+				},
+			},
+		},
+		polygon_offset = {
+			fragmentProperties = {
+				{
+					factor = -2,
+					forceDepthWrite = true,
+					units = -1.1,
+				},
+			},
+		},
 	},
-	type = "PHYSICAL",
+	type = "PHYSICAL_NRML_MAP",
 }
 end

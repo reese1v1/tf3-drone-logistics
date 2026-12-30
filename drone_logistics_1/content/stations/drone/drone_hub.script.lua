@@ -112,24 +112,18 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		table.insert(stationSubconstruction.laneLists, taxiLane)
 	end
 
-	-- Two separate HELICOPTER laneLists matching vanilla heliport.script.lua & Stage 1/2 working layout:
-	--   l1: LANDING entry (x, cy - PAD_LANE_HALF) -> pad center (x, cy)
-	--   l2: pad center (x, cy) -> TAKEOFF exit (x, cy + PAD_LANE_HALF)
-	local l1Curve = {
+	-- Single continuous HELICOPTER laneList matching verified-centered drone_dropoff.script.lua
+	-- and vanilla ap_terminal_heli.module.lua (avoids 2-laneList / TAKEOFF edge parking offset):
+	--   edge 0: LANDING entry (x, cy - PAD_LANE_HALF) -> pad center (x, cy)
+	--   edge 1: pad center (x, cy) -> TAKEOFF exit (x, cy + PAD_LANE_HALF)
+	local padLaneCurve = {
 		{ { x, cy - PAD_LANE_HALF, z }, { x, cy - PAD_LANE_HALF, z }, { x, cy, z }, { x, cy, z } },
-	}
-	local l2Curve = {
 		{ { x, cy, z }, { x, cy, z }, { x, cy + PAD_LANE_HALF, z }, { x, cy + PAD_LANE_HALF, z } },
 	}
-	local l1 = laneutil.createLane(l1Curve, { "HELICOPTER" }, 100, 8, false)
-	l1.transf = transf.identity()
-	table.insert(stationSubconstruction.laneLists, l1)
-	local l1Idx = #stationSubconstruction.laneLists - 1
-
-	local l2 = laneutil.createLane(l2Curve, { "HELICOPTER" }, 100, 8, false)
-	l2.transf = transf.identity()
-	table.insert(stationSubconstruction.laneLists, l2)
-	local l2Idx = #stationSubconstruction.laneLists - 1
+	local padLane = laneutil.createLane(padLaneCurve, { "HELICOPTER" }, 100, 8, false)
+	padLane.transf = transf.identity()
+	table.insert(stationSubconstruction.laneLists, padLane)
+	local padLaneIdx = #stationSubconstruction.laneLists - 1
 
 	local personEdges = isPrimary
 		and { { padPersonLaneIdx, 0 }, { padPersonLaneIdx, 1 } }
@@ -147,7 +141,7 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 		passengersUnload = false,
 		personEdges = personEdges,
 		personNodes = personNodes,
-		vehicleNode = { l2Idx, 0 },
+		vehicleNode = { padLaneIdx, 1 },
 		transportModes = { "HELICOPTER" },
 		capacity = CFG.terminalCapacity,
 		-- Prevent TF3 line_manager_panel.tl:251 crash on cargo-only terminals (getCargoClassId(nil))
@@ -156,7 +150,7 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 				cargoTypeSet = {
 					cargoClassesIncluded = { "UNIVERSAL" },
 				},
-				loadSpeedModifier = 1.5,
+				loadSpeedModifier = 3.0,
 				length = 24.0,
 			},
 		},
@@ -164,13 +158,13 @@ local function addPad(stationSubconstruction, station, x, y, z, primaryPersonLan
 
 	table.insert(stationSubconstruction.runways, {
 		type = "LANDING",
-		node = { l1Idx, 0 },
-		edges = { { l1Idx, 0 } },
+		node = { padLaneIdx, 0 },
+		edges = { { padLaneIdx, 0 } },
 	})
 	table.insert(stationSubconstruction.runways, {
 		type = "TAKEOFF",
-		node = { l2Idx, 1 },
-		edges = { { l1Idx, 0 }, { l2Idx, 0 } },
+		node = { padLaneIdx, 3 },
+		edges = { { padLaneIdx, 1 } },
 	})
 end
 

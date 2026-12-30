@@ -162,7 +162,7 @@ function data()
 						cargoTypeSet = {
 							cargoClassesIncluded = { "UNIVERSAL" },
 						},
-						loadSpeedModifier = 1.5,
+						loadSpeedModifier = 3.0,
 						length = 24.0,
 					},
 				},

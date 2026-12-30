@@ -3,22 +3,25 @@ return {
 	subMeshes = {
 			{
 				indices = {
-					normal = { count = 576, offset = 2216, },
-					position = { count = 576, offset = 1064, },
-					uv0 = { count = 576, offset = 1640, },
+					normal = { count = 576, offset = 2280, },
+					position = { count = 576, offset = 1128, },
+					tangent = { count = 576, offset = 2856, },
+					uv0 = { count = 576, offset = 1704, },
 				},
 			},
 			{
 				indices = {
-					normal = { count = 288, offset = 3368, },
-					position = { count = 288, offset = 2792, },
-					uv0 = { count = 288, offset = 3080, },
+					normal = { count = 288, offset = 4008, },
+					position = { count = 288, offset = 3432, },
+					tangent = { count = 288, offset = 4296, },
+					uv0 = { count = 288, offset = 3720, },
 				},
 			},
 	},
 	vertexAttr = {
 		normal = { count = 72, numComp = 3, offset = 992, },
 		position = { count = 576, numComp = 3, offset = 0, },
+		tangent = { count = 64, numComp = 4, offset = 1064, },
 		uv0 = { count = 416, numComp = 2, offset = 576, },
 	},
 }

@@ -10,7 +10,7 @@ return {
     },
 
     hub = {
-        yearFrom = 1950,
+        yearFrom = 2020,
         yearTo = 0,
         depotCapacity = 8,
         maintenancePool = 6,
@@ -19,7 +19,7 @@ return {
         stationPoolCapacity = 0, -- TF3 pool.capacity / terminal.capacity represent passenger waiting capacity only
         terminalCapacity = 0,
         terminalLength = 24,
-        stationLoadSpeedModifier = 1.5,
+        stationLoadSpeedModifier = 3.0,
         padCounts = { 1, 2, 4 },
         baseCost = 180000,
         perExtraPadCost = 45000,
@@ -32,7 +32,7 @@ return {
     },
 
     dropoff = {
-        yearFrom = 1950,
+        yearFrom = 2020,
         yearTo = 0,
         -- Maintenance-only depot subconstruction (no capacity/inNodes/outNodes -> no drone purchase UI)
         maintCatchmentRadius = 500,
@@ -40,7 +40,7 @@ return {
         catchmentRadius = 160,
         poolCapacity = 0, -- TF3 pool.capacity / terminal.capacity represent passenger waiting capacity only
         terminalCapacity = 0,
-        stationLoadSpeedModifier = 1.5,
+        stationLoadSpeedModifier = 3.0,
         cargoLoad = false,
         cargoUnload = true,
         cost = 35000,
@@ -57,8 +57,8 @@ return {
         price = 60000,
         runningCosts = 12000,
         -- Specialized pods load 2x faster than Universal (matches vanilla faw_jiefang_j6p 10 vs 5)
-        loadSpeedUniversal = 4,
-        loadSpeedSpecialized = 8,
+        loadSpeedUniversal = 2,
+        loadSpeedSpecialized = 4,
         topSpeed = 41.6667, -- 150 km/h
         -- Physics tuned from kaman_k_max envelope (keep weightEmpty=2300 & unscaled bounds/wheels!)
         maxThrust = 300000,
@@ -67,7 +67,7 @@ return {
         lifespan = 18250, -- ~50 years
         noiseScore = 6,
         pollutionScore = 0,
-        yearFrom = 1950,
+        yearFrom = 2020,
         yearTo = 0,
         variants = { "universal", "goods", "bulk", "liquid", "flatbed" },
     },

@@ -1,7 +1,7 @@
 function data()
 	return {
 		availability = {
-			yearFrom = 1950,
+			yearFrom = 2020,
 			yearTo = 0,
 		},
 		menuCategory = {

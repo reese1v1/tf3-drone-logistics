@@ -42,7 +42,7 @@ return {
 						materials = { "mat/mat_charge_pulse_emerald.mtl", },
 						mesh = "msh/pad_mod_battery_kiosk_soc_bar_lod0.msh",
 						name = "pad_mod_battery_kiosk_soc_bar",
-						transf = { 0.743145, -0.669131, 0, 0, 0.669131, 0.743145, 0, 0, 0, 0, 1.000000, 0, 2.611537, -3.172936, 0.660000, 1, },
+						transf = { 0.743145, -0.669131, 0, 0, 0.669131, 0.743145, 0, 0, 0, 0, 1.000000, 0, 2.571390, -3.217525, 0.660000, 1, },
 						animations = {
 							forever = { params = { id = "ani/forever/soc_bar_pulse_mod.ani", }, type = "FILE_REF", },
 						},

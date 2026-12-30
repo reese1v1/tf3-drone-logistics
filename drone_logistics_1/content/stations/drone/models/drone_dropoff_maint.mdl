@@ -2,13 +2,13 @@ function data()
 return {
 	boundingInfo = {
 		bbMax = { 3.7000, 1.3472, 2.8260, },
-		bbMin = { 2.6840, -0.5205, 0.0510, },
+		bbMin = { 2.6510, -0.5205, 0.0510, },
 	},
 	collider = {
 		params = {
-			halfExtents = { 0.5080, 0.9339, 1.3875, },
+			halfExtents = { 0.5245, 0.9339, 1.3875, },
 		},
-		transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 3.192000, 0.413354, 1.438500, 1, },
+		transf = { 1.000000, 0.000000, 0, 0, -0.000000, 1.000000, 0, 0, 0, 0, 1.000000, 0, 3.175500, 0.413354, 1.438500, 1, },
 		type = "BOX",
 	},
 	lods = {
@@ -36,7 +36,7 @@ return {
 						materials = { "mat/mat_charge_pulse_emerald.mtl", },
 						mesh = "msh/dropoff_battery_kiosk_soc_bar_lod0.msh",
 						name = "dropoff_battery_kiosk_soc_bar",
-						transf = { -0.000000, -1.000000, 0, 0, 1.000000, -0.000000, 0, 0, 0, 0, 1.000000, 0, 2.735000, 1.015000, 0.651000, 1, },
+						transf = { -0.000000, -1.000000, 0, 0, 1.000000, -0.000000, 0, 0, 0, 0, 1.000000, 0, 2.675000, 1.015000, 0.651000, 1, },
 						animations = {
 							forever = { params = { id = "ani/forever/soc_bar_pulse_dropoff.ani", }, type = "FILE_REF", },
 						},

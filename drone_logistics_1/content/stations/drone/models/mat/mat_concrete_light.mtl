@@ -31,7 +31,18 @@ return {
 				},
 			},
 		},
+		map_normal = {
+			fragmentSamplers = {
+				normalTex = {
+					fileName = "tex/mat_concrete_light_nrm.dds",
+					redGreen = true,
+					type = "TWOD",
+					wrapS = "REPEAT",
+					wrapT = "REPEAT",
+				},
+			},
+		},
 	},
-	type = "PHYSICAL",
+	type = "PHYSICAL_NRML_MAP",
 }
 end

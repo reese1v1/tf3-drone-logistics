@@ -19,8 +19,8 @@ return {
 				children = {
 					{
 						name = "drone_root",
-						-- 0.50x ultra-compact visual scale; tx=-1.60 centers drone on D pad (measured from in-game screenshots)
-						transf = { 0.500000, 0.000000, 0, 0, -0.000000, 0.500000, 0, 0, 0, 0, 0.500000, 0, -1.600000, 0.000000, 0.000000, 1, },
+						-- 0.50x ultra-compact visual scale; TF3 parks RootNode at padLane end cy+1.50m, so tx=-1.50 centers drone+ring on cy
+						transf = { 0.500000, 0.000000, 0, 0, -0.000000, 0.500000, 0, 0, 0, 0, 0.500000, 0, -1.500000, 0.000000, 0.000000, 1, },
 						children = {
 						{
 							materials = { "mat/mat_rubber.mtl", },
@@ -283,7 +283,7 @@ return {
 			wingArea = 3.409,
 		},
 		availability = {
-			yearFrom = 1950,
+			yearFrom = 2020,
 			yearTo = 0,
 		},
 		cost = {
@@ -413,7 +413,7 @@ return {
 			engineTransportModes = { "HELICOPTER", },
 			filterTags = { "drone", },
 			groupFileName = "",
-			loadSpeed = 8,
+			loadSpeed = 4,
 			transportModes = { "HELICOPTER", },
 		},
 	},

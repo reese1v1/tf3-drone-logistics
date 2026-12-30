@@ -6,12 +6,12 @@ local CARGO_CLASSES = {
 	{ "UNIVERSAL" }, -- 2: UNIVERSAL (all 36 cargo types)
 }
 local CAP_MULTS = { 1, 2, 4 }
-local YEARS = { 1950, 2000, 1850 }
+local YEARS = { 1950, 2000, 1850, 2020 }
 
 local state = {
 	cargoClasses = CARGO_CLASSES[1],
 	capacityMult = CAP_MULTS[1],
-	yearFrom = YEARS[1],
+	yearFrom = YEARS[4],
 }
 
 local function findParams(...)
@@ -119,6 +119,20 @@ local function modifyConstruction(fileName, data)
 	return data
 end
 
+local function modifyModule(fileName, data)
+	if type(fileName) ~= "string" then
+		return data
+	end
+	if string.find(fileName, "stations/drone/drone_pad.module", 1, true) == nil then
+		return data
+	end
+	if data and data.availability then
+		data.availability.yearFrom = state.yearFrom
+		print(string.format("[%s] module %s -> yearFrom=%d", MOD_ID, fileName, state.yearFrom))
+	end
+	return data
+end
+
 function data()
 	return {
 		runFn = function(...)
@@ -126,7 +140,7 @@ function data()
 			if p then
 				state.cargoClasses = pick(CARGO_CLASSES, p.cargoMode, CARGO_CLASSES[1])
 				state.capacityMult = pick(CAP_MULTS, p.capacityMult, CAP_MULTS[1])
-				state.yearFrom = pick(YEARS, p.yearFrom, YEARS[1])
+				state.yearFrom = pick(YEARS, p.yearFrom, YEARS[4])
 			end
 			print(string.format(
 				"[%s] Stage 2 params: cargo=%s, capacityMult=%dx, yearFrom=%d",
@@ -137,6 +151,7 @@ function data()
 			))
 			addModifier("loadModel", modifyModel)
 			addModifier("loadConstruction", modifyConstruction)
+			addModifier("loadModule", modifyModule)
 		end,
 	}
 end

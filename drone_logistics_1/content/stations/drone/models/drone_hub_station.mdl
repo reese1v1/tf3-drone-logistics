@@ -42,7 +42,7 @@ return {
 						materials = { "mat/mat_charge_pulse_emerald.mtl", },
 						mesh = "msh/hub_battery_swap_station_soc_bar_lod0.msh",
 						name = "hub_battery_swap_station_soc_bar",
-						transf = { 0.898794, -0.438371, 0, 0, 0.438371, 0.898794, 0, 0, 0, 0, 1.000000, 0, -12.638832, 5.985364, 0.680000, 1, },
+						transf = { 0.898794, -0.438371, 0, 0, 0.438371, 0.898794, 0, 0, 0, 0, 1.000000, 0, -12.665134, 5.931436, 0.680000, 1, },
 						animations = {
 							forever = { params = { id = "ani/forever/soc_bar_pulse_hub.ani", }, type = "FILE_REF", },
 						},
