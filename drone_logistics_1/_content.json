@@ -12,6 +12,8 @@
         "stations/drone/drone_hub.tga",
         "stations/drone/drone_hub_preview@2x.tga",
         "stations/drone/drone_pad.module.lua",
+        "stations/drone/drone_pad_module.tga",
+        "stations/drone/drone_pad_module_preview@2x.tga",
         "stations/drone/drone_pad_modules.script.lua",
         "stations/drone/models/ani/forever/charge_beacon_spin.ani",
         "stations/drone/models/ani/forever/soc_bar_pulse_dropoff.ani",

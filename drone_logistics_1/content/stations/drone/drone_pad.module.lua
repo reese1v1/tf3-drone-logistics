@@ -13,8 +13,8 @@ function data()
 			},
 		},
 		description = {
-			icon = "drone_dropoff.tga",
-			previewIcon = "drone_dropoff_preview.tga",
+			icon = "drone_pad_module.tga",
+			previewIcon = "drone_pad_module_preview.tga",
 			name = _("DRONE_PAD_MODULE_NAME"),
 			description = _("DRONE_PAD_MODULE_DESCRIPTION"),
 			attributes = {
